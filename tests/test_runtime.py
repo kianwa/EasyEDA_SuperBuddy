@@ -11,7 +11,7 @@ from superbuddy.runtime import budget, resource
 
 def sample():
     return dict(type="observation",status="HOLD",target=dict(version="4.1.128",project="proj",doc="test",
-                kind="sch",tab="active"),components=3,nets=4,known=["VLOAD","PGND","TACH","PWM"],paths=[],drc=False)
+                kind="sch",tab="active"),components=3,nets=4,known=["VBUS","GND","3V3"],paths=[],drc=False)
 
 
 class RuntimeTests(unittest.TestCase):
@@ -35,6 +35,13 @@ class RuntimeTests(unittest.TestCase):
                 observe(item,"proj","test","sch")
         with self.assertRaises(ValueError):
             observe(sample(),"proj","other","sch")
+
+    def test_custom_rails_do_not_fail_identity_or_claim_path_coverage(self):
+        custom = dict(sample(),known=[],drc=True)
+        result = observe(custom,"proj","test","sch")
+        self.assertEqual(result["findings"],["NO_RECOGNIZED_RAIL"])
+        with self.assertRaises(ValueError):
+            observe(dict(custom,known=["private_net"]),"proj","test","sch")
 
     def test_local_link(self):
         try:

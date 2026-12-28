@@ -1,0 +1,224 @@
+{
+  "exercise": "prompt-badge",
+  "status": "HOLD",
+  "source": "local CLI authoring, save, reopen and fresh readback",
+  "editor": "4.1.140",
+  "native": {
+    "schematic_issues": 0,
+    "pcb_issues": 0,
+    "failed_rules": 0,
+    "ratlines": 0,
+    "drc_timeline": {
+      "l0": {
+        "Other Spacing": 5,
+        "No Connection": 695
+      },
+      "pre": {
+        "No Connection": 695
+      },
+      "cu0": {
+        "Safe Spacing": 4,
+        "No Connection": 712
+      },
+      "usb2": {
+        "No Connection": 712
+      },
+      "cu1": {
+        "No Connection": 620
+      },
+      "cu2": {
+        "No Connection": 419
+      },
+      "cu3": {
+        "No Connection": 328
+      },
+      "cu4": {
+        "No Connection": 135
+      },
+      "cu5": {
+        "No Connection": 94
+      },
+      "planes": {},
+      "r2": {}
+    },
+    "outline_mm": [
+      96.5,
+      49.5
+    ],
+    "tracks": 997,
+    "vias": 447,
+    "planes": {
+      "15": "GND",
+      "16": "5V"
+    },
+    "observed_rails": [
+      {
+        "net": "GND",
+        "segments": 42,
+        "vias": 37,
+        "min_mil": 8
+      },
+      {
+        "net": "VBUS",
+        "segments": 13,
+        "vias": 0,
+        "min_mil": 10
+      },
+      {
+        "net": "3V3",
+        "segments": 87,
+        "vias": 12,
+        "min_mil": 8
+      },
+      {
+        "net": "5V",
+        "segments": 15,
+        "vias": 15,
+        "min_mil": 8
+      }
+    ],
+    "stack": [
+      {
+        "kind": "copper",
+        "layer": 1,
+        "mil": 1.379,
+        "order": 1000
+      },
+      {
+        "kind": "dielectric",
+        "layer": 361,
+        "mil": 59.449,
+        "order": 1001
+      },
+      {
+        "kind": "copper",
+        "layer": 15,
+        "mil": 1.37795,
+        "order": 1001
+      },
+      {
+        "kind": "dielectric",
+        "layer": 362,
+        "mil": 0.46528,
+        "order": 1002
+      },
+      {
+        "kind": "copper",
+        "layer": 16,
+        "mil": 1.37795,
+        "order": 1003
+      },
+      {
+        "kind": "dielectric",
+        "layer": 363,
+        "mil": 0.46528,
+        "order": 1004
+      },
+      {
+        "kind": "copper",
+        "layer": 2,
+        "mil": 1.378,
+        "order": 9000
+      }
+    ],
+    "pcb_format_errors": {
+      "preferenceConfig": 1,
+      "display": 4
+    },
+    "sch_format_summary": {
+      "error": 0,
+      "warning": 1,
+      "info": 1,
+      "byCode": {
+        "COMPANION_MISSING": 1,
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "extension": {
+    "version": "1.1.0",
+    "installed": true,
+    "enabled": true,
+    "external_interactions": false,
+    "menu": "NOT_RUN",
+    "pairing": "NOT_RUN",
+    "sha256": "2ca687612f68defad75ea6f4c8287fd79b0bcf9d35eff4c0067b729f5aef147d"
+  },
+  "offline_audit": {
+    "status": "HOLD",
+    "scope": "offline export consistency only",
+    "input_sha256": {
+      "schematic": "425765ec9be9f4b9647cb222e7d323e30769ea67c12083ff1b40d9f3229793e7",
+      "pcb": "0ac507158132c34b71aa414773c2b1e744b09cdca4e20301c7260c3732ac76a5",
+      "bom": "4e02e3f74e8244f268268855e76c7bd7787ffc1bcc2542dc76cd7067b84886b3",
+      "placement": "e722aa52519854606470c95d416117ee8dbf1ab390cca00186e537744db9cf84",
+      "gerber": "7ade1b0c27d2c7d075692bd172d2b3f0398331a01b8cbfff84b58ad51d0586bd",
+      "intent": "640541be5bc6fff968b9d81c651bebbe1e2bc0e00a99a60ec56a5073f6ae7156",
+      "readback": "31908807e448e195631260887a2fae0495f641b82a65b9808eb3cd8f28641b5b"
+    },
+    "pin_map_sha256": "a01de37b0975e27552585b5d22b1386ef4ccf5ef22a863e70a5e1701a347b689",
+    "components": 294,
+    "logical_pins": 717,
+    "empty_pins": 24,
+    "nets": 74,
+    "intent": "MATCH",
+    "physical_pads": 719,
+    "bom_groups": 18,
+    "placements": 294,
+    "gerber": {
+      "members": 17,
+      "copper_layers": 4,
+      "crc": "PASS",
+      "reverse_geometry": "NOT_RUN"
+    },
+    "findings": [],
+    "native_checks": "NOT_RUN",
+    "stock": "NOT_RUN",
+    "factory": "NOT_RUN",
+    "bench": "NOT_RUN"
+  },
+  "crops": {
+    "badge-schematic": {
+      "sha256": "89983eee7bb477db2340dc171da51af68a5eb3490a65702668b20f248b2608b6",
+      "crop": [
+        0,
+        0,
+        4096,
+        2580
+      ],
+      "width": 1900,
+      "source_sha256": "8ac1821b87eed075aa7b5dea2d887c41b918da9b61aa8d6404201342db9722ee"
+    },
+    "badge-control": {
+      "sha256": "79a05612eabb6474ba17eeb83320b1a673c64cb8fbd7daa67d1342ba88091cea",
+      "crop": [
+        48,
+        97,
+        2085,
+        949
+      ],
+      "width": 1640,
+      "source_sha256": "8ac1821b87eed075aa7b5dea2d887c41b918da9b61aa8d6404201342db9722ee"
+    },
+    "badge-pcb": {
+      "sha256": "1818ba1191e15e7e11f9457b4fbf41ecef276215b89758414abea9636fefb386",
+      "crop": [
+        21,
+        99,
+        735,
+        493
+      ],
+      "width": 714,
+      "source_sha256": "b6dda25be15ae776c19a673c8f89442f48265da264a3b7950b9d316ea3582d4f"
+    }
+  },
+  "blockers": [
+    "stack order and dielectric values",
+    "format validator errors",
+    "I2C and protection review",
+    "USB and crystal routing review",
+    "assembly stock",
+    "fabrication and SMT DFM",
+    "bench"
+  ]
+}

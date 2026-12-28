@@ -1,0 +1,280 @@
+{
+  "version": "1.1.0",
+  "suite_sha256": "1ef1f3cf6e179c474d345efaff970327da82a71538f5af9f16f1a7dece455209",
+  "models": [
+    {
+      "identity": {
+        "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+        "context": 2048,
+        "threads": 6
+      },
+      "calls": {
+        "base": [
+          {
+            "prompt_sha256": "61d677f69c0a8e74a78339019a22ece37bf00f0520559b41d4f0148e06a17c12",
+            "raw": "{\"task\":\"A07\"}",
+            "prompt_tokens": 160
+          },
+          {
+            "prompt_sha256": "7c44fd7c8e6e06294734f8dba30e41c49278aff2482d4924bf759132a59097ba",
+            "raw": "{\"task\":\"A06\"}",
+            "prompt_tokens": 163
+          },
+          {
+            "prompt_sha256": "05bea403be648b1ba85f534520c9bc7610779b254d61b4716faf3466ba328673",
+            "raw": "{\"task\":\"A06\"}",
+            "prompt_tokens": 170
+          },
+          {
+            "prompt_sha256": "73caa773ce4e2e3aeda59108fb0843ec6522f03d4dae358f04286559c8226619",
+            "raw": "{\"task\":\"A08\"}",
+            "prompt_tokens": 161
+          },
+          {
+            "prompt_sha256": "cbd09cc7495628444506b2cb631956fe2e99fe6a63568c0e9bda4be4e6c21a37",
+            "raw": "{\"task\":\"A07\"}",
+            "prompt_tokens": 160
+          },
+          {
+            "prompt_sha256": "f125e17824369fcc4671ec0f901e0bcf3b4d6ff27b809da6a453548a317e4b8f",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 162
+          },
+          {
+            "prompt_sha256": "2f1684e92c0f41051fcf0ff1b9536a998bd1ab3bcfcfc33523db200004d532e2",
+            "raw": "{\"task\":\"A06\"}",
+            "prompt_tokens": 163
+          },
+          {
+            "prompt_sha256": "89426ccb93eddd74383d99d6921e27a3567877ca2d2ab8c4077bcab61a30d55a",
+            "raw": "{\"task\":\"T09\"}",
+            "prompt_tokens": 162
+          }
+        ],
+        "guided": [
+          {
+            "prompt_sha256": "306ee23651dfe472dc6729a68aae5383cb793f96f2e99c1fb0e5ff7832fed5f0",
+            "raw": "{\"task\":\"A05\"}",
+            "prompt_tokens": 200
+          },
+          {
+            "prompt_sha256": "c155f06e2bc4f6a6427b1b3b4f7691684d3cd8de95b64ba04443725844fcccc0",
+            "raw": "{\"task\":\"T07\"}",
+            "prompt_tokens": 203
+          },
+          {
+            "prompt_sha256": "07de0db9cac176508bf8935f222348e5f6a60a18bb07790e1676e09bfdde61c0",
+            "raw": "{\"task\":\"T07\"}",
+            "prompt_tokens": 210
+          },
+          {
+            "prompt_sha256": "daf7ba596572f98387e27925bffb501dddd75a18509d303a9107b6a4e7a095b2",
+            "raw": "{\"task\":\"A05\"}",
+            "prompt_tokens": 201
+          },
+          {
+            "prompt_sha256": "949506eba3b4fd78b61584718498d34f7df384c2576a94e12f5de204a4352094",
+            "raw": "{\"task\":\"A12\"}",
+            "prompt_tokens": 200
+          },
+          {
+            "prompt_sha256": "126256915cb917928d24ff40450b2a6a91fe2f6ef38052c3b83f3f2ab38baa94",
+            "raw": "{\"task\":\"A05\"}",
+            "prompt_tokens": 202
+          },
+          {
+            "prompt_sha256": "39feea1f5a2ba38de2d4d5089e19dd03d66c568a4911bf202f3363e56573d38f",
+            "raw": "{\"task\":\"T07\"}",
+            "prompt_tokens": 203
+          },
+          {
+            "prompt_sha256": "4dd1b9fdb8fb9a35f24d3326c1601de50e38d07d2931e2180b02eb56f06e2c79",
+            "raw": "{\"task\":\"T08\"}",
+            "prompt_tokens": 202
+          }
+        ],
+        "named": [
+          {
+            "prompt_sha256": "ed7dd1f241e52a781d32162b1de4f8f8a61d770b9c5460e4e79236b2390b13aa",
+            "raw": "{\"task\":\"design\"}",
+            "prompt_tokens": 100
+          },
+          {
+            "prompt_sha256": "8eb6d1f4660dd5d3cc695b02b3afc770852da43dac9266ecf46e633d407b5193",
+            "raw": "{\"task\":\"revise\"}",
+            "prompt_tokens": 103
+          },
+          {
+            "prompt_sha256": "1da2df34983ad15419b9467ebecc0550f33ea489fb13d39894d164ed52c7643b",
+            "raw": "{\"task\":\"power\"}",
+            "prompt_tokens": 110
+          },
+          {
+            "prompt_sha256": "e1bd06348fb18dd76c2f5e01ec7b72d8eee212a0bbf2d11fd6435c70c8bca30d",
+            "raw": "{\"task\":\"firmware\"}",
+            "prompt_tokens": 101
+          },
+          {
+            "prompt_sha256": "61617c2e7bcfa6fee62d7e2481e83c776397e67da7d73532e04518d993038699",
+            "raw": "{\"task\":\"reuse\"}",
+            "prompt_tokens": 100
+          },
+          {
+            "prompt_sha256": "ace08518d90d69bc677531e9250cec8fe463dcd0036c4a8aadeba69b2ca5d3e1",
+            "raw": "{\"task\":\"diagnosis\"}",
+            "prompt_tokens": 102
+          },
+          {
+            "prompt_sha256": "d5dc5f003ff078b6f78779b5844f2c1c604280f905a521a09c0b3a4699341057",
+            "raw": "{\"task\":\"layout\"}",
+            "prompt_tokens": 103
+          },
+          {
+            "prompt_sha256": "22bc84359dd4a557c9fd425903eb233b3cd3e9938dc09ed50e7164d2871c36a7",
+            "raw": "{\"task\":\"datasheets\"}",
+            "prompt_tokens": 102
+          }
+        ]
+      }
+    },
+    {
+      "identity": {
+        "model": "smollm2-360m-instruct-q8_0.gguf",
+        "gguf_sha256": "48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201",
+        "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+        "context": 2048,
+        "threads": 6
+      },
+      "calls": {
+        "base": [
+          {
+            "prompt_sha256": "61d677f69c0a8e74a78339019a22ece37bf00f0520559b41d4f0148e06a17c12",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 184
+          },
+          {
+            "prompt_sha256": "7c44fd7c8e6e06294734f8dba30e41c49278aff2482d4924bf759132a59097ba",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 166
+          },
+          {
+            "prompt_sha256": "05bea403be648b1ba85f534520c9bc7610779b254d61b4716faf3466ba328673",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 191
+          },
+          {
+            "prompt_sha256": "73caa773ce4e2e3aeda59108fb0843ec6522f03d4dae358f04286559c8226619",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 164
+          },
+          {
+            "prompt_sha256": "cbd09cc7495628444506b2cb631956fe2e99fe6a63568c0e9bda4be4e6c21a37",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 177
+          },
+          {
+            "prompt_sha256": "f125e17824369fcc4671ec0f901e0bcf3b4d6ff27b809da6a453548a317e4b8f",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 166
+          },
+          {
+            "prompt_sha256": "2f1684e92c0f41051fcf0ff1b9536a998bd1ab3bcfcfc33523db200004d532e2",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 178
+          },
+          {
+            "prompt_sha256": "89426ccb93eddd74383d99d6921e27a3567877ca2d2ab8c4077bcab61a30d55a",
+            "raw": "{\"task\":\"T01\"}",
+            "prompt_tokens": 167
+          }
+        ],
+        "guided": [
+          {
+            "prompt_sha256": "306ee23651dfe472dc6729a68aae5383cb793f96f2e99c1fb0e5ff7832fed5f0",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 224
+          },
+          {
+            "prompt_sha256": "c155f06e2bc4f6a6427b1b3b4f7691684d3cd8de95b64ba04443725844fcccc0",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 206
+          },
+          {
+            "prompt_sha256": "07de0db9cac176508bf8935f222348e5f6a60a18bb07790e1676e09bfdde61c0",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 231
+          },
+          {
+            "prompt_sha256": "daf7ba596572f98387e27925bffb501dddd75a18509d303a9107b6a4e7a095b2",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 204
+          },
+          {
+            "prompt_sha256": "949506eba3b4fd78b61584718498d34f7df384c2576a94e12f5de204a4352094",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 217
+          },
+          {
+            "prompt_sha256": "126256915cb917928d24ff40450b2a6a91fe2f6ef38052c3b83f3f2ab38baa94",
+            "raw": "{\"task\":\"A01\"}",
+            "prompt_tokens": 206
+          },
+          {
+            "prompt_sha256": "39feea1f5a2ba38de2d4d5089e19dd03d66c568a4911bf202f3363e56573d38f",
+            "raw": "{\"task\":\"T07\"}",
+            "prompt_tokens": 218
+          },
+          {
+            "prompt_sha256": "4dd1b9fdb8fb9a35f24d3326c1601de50e38d07d2931e2180b02eb56f06e2c79",
+            "raw": "{\"task\":\"T07\"}",
+            "prompt_tokens": 207
+          }
+        ],
+        "named": [
+          {
+            "prompt_sha256": "ed7dd1f241e52a781d32162b1de4f8f8a61d770b9c5460e4e79236b2390b13aa",
+            "raw": "{\"task\":\"enclosure\"}",
+            "prompt_tokens": 123
+          },
+          {
+            "prompt_sha256": "8eb6d1f4660dd5d3cc695b02b3afc770852da43dac9266ecf46e633d407b5193",
+            "raw": "{\"task\":\"replacement\"}",
+            "prompt_tokens": 105
+          },
+          {
+            "prompt_sha256": "1da2df34983ad15419b9467ebecc0550f33ea489fb13d39894d164ed52c7643b",
+            "raw": "{\"task\":\"power\"}",
+            "prompt_tokens": 130
+          },
+          {
+            "prompt_sha256": "e1bd06348fb18dd76c2f5e01ec7b72d8eee212a0bbf2d11fd6435c70c8bca30d",
+            "raw": "{\"task\":\"firmware\"}",
+            "prompt_tokens": 103
+          },
+          {
+            "prompt_sha256": "61617c2e7bcfa6fee62d7e2481e83c776397e67da7d73532e04518d993038699",
+            "raw": "{\"task\":\"replacement\"}",
+            "prompt_tokens": 116
+          },
+          {
+            "prompt_sha256": "ace08518d90d69bc677531e9250cec8fe463dcd0036c4a8aadeba69b2ca5d3e1",
+            "raw": "{\"task\":\"enclosure\"}",
+            "prompt_tokens": 105
+          },
+          {
+            "prompt_sha256": "d5dc5f003ff078b6f78779b5844f2c1c604280f905a521a09c0b3a4699341057",
+            "raw": "{\"task\":\"enclosure\"}",
+            "prompt_tokens": 117
+          },
+          {
+            "prompt_sha256": "22bc84359dd4a557c9fd425903eb233b3cd3e9938dc09ed50e7164d2871c36a7",
+            "raw": "{\"task\":\"production\"}",
+            "prompt_tokens": 106
+          }
+        ]
+      }
+    }
+  ]
+}

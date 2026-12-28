@@ -2,3 +2,5 @@
 *.png binary
 *.evar binary
 *.jpg binary
+# Preserve the exact intent input hashed by the live exercise audit.
+examples/badge-pins.json -text whitespace=cr-at-eol

@@ -1,23 +1,35 @@
 # 模型如何接力
 
-模型和程序各管一段。**模型**读用户的原话，提出结构化提案，选一项余量深查，再把结论讲给用户。
-**程序**按原话核对每个数，算供回路，生成并回读工程，决定状态。换模型不会改变程序这一段，所以放行标准不随模型变。
+模型负责读需求、分解任务和提出方案，程序复核输入与证据。模型不能写入权限、调整工程限值或签发合格结论。适配的是提示、上下文和复核顺序，而不是用户约束。
 
-协议版本 `superbuddy/1`。模型更强时可以提出更好的架构、更多的反例和独立的求解方法，但新增执行能力只能通过代码评审加进来。
+## 默认路径：当前宿主
 
-## 用你现有的 AI 客户端
+`superbuddy/project/1` 用 `brief` 列出任务与[原句摘录](../examples/host.json)，`run --proposal` 传入助手的建议。可同时提交多份提案，程序合并关注方向；同一字段的不同摘录会触发澄清。**字面出现不等于语义正确。** 宿主模型身份和能力不能从 JSON 反推，没有受控记录就标明未测。
 
-1. `python -B buddy.py brief "原话"` 返回提案格式和请求摘要。
-2. 让模型输出一段 JSON，格式同 [examples/host.json](../examples/host.json)：`tool` 取 `compare`、`clarify` 或 `scope`，再加电压 V、持续电流 A、峰值电流 A、总压降 mV。原话里没有的写 `null`。
-3. `python -B buddy.py run "原话" --proposal <文件> --out <新目录>`。
+## 可选路径：本机任务分流校准
 
-程序不执行提案里的路径、命令或权限请求，多余的字段会被拒绝。想让几个模型互相核对，就重复写 `--proposal`。
-只要有一个字段不一致，程序就暂停并在结果里列出 `model_conflicts`，不按多数票决定。
-提案文件本身不能证明它来自哪个模型，所以这条路径不计入下面的实测成绩。
+同一组[八个中英文问题](../examples/routes.json)实测 3 种提示方式，每次由本地模型建议一个主方向，不让它决定电压、电流或写入。留存[48 份原始响应与提示摘要](../evidence/routing.json)，不同于后面的固定拓扑评测。
 
-## 本机模型实测
+| 模型 | 编号 `base` | 示例 `guided` | 名称 `named` | 选用 |
+|---|---:|---:|---:|---|
+| Qwen2.5-0.5B | 0/8 | 1/8 | 4/8 | `named`，不新增漏项 |
+| SmolLM2-360M | 1/8 | 1/8 | 3/8 | 保留 `base`，`named` 丢失了 A01 |
 
-同一版本（v1.0.0）、同一组 [6 个案例](../examples/cases.json)，在同一台机器上实际推理。只对通过筛选的候选生成工程。每格是**首轮提案正确数 → 完整通过数**（至多重读一次），不是打板成功率。
+`scores` 从原始输出重新计分。先剔除新增错误的策略，再选漏项最少的；平分优先保留基准。只有模型文件名、权重和运行器散列、上下文及线程数一致时，`run` 才套用记录，否则退回基准并标注 `NOT_RUN`。模型独有的建议、漏项和未测方向排在前面复核。前版工作单的关注点和本次直流越限也影响顺序。不能自动降低检查标准。
+
+```bash
+python -B buddy.py scores
+python -B buddy.py calibrate --runner <已审核运行器绝对路径> --model <GGUF绝对路径> --out ../local-scores.json
+python -B buddy.py run "检查六层板叠层" --runner <同一运行器> --model <同一模型> --calibration ../local-scores.json --out ../stack-plan
+```
+
+后两条需另备兼容 ChatML 的 `llama-completion` 和 GGUF，可重复传 `--model` 给 `calibrate`。不指定 `--calibration` 时使用随包记录。八题既用于比较又用于选择，不是独立保留集；只覆盖 23 个方向中的 8 个，不能外推整板能力。校准记录可回放但不是第三方签名。
+
+## 独立回归：固定拓扑
+
+仅供维护者比较版本的 `superbuddy/1` 协议。`fixture-brief` 和 `fixture-run` 受专用输入限制，不能用于一般项目。详情见[内部回归](regression.md)。
+
+同一版本（v1.1.0）、同一组 [6 个案例](../examples/cases.json)，在同一台机器上实际推理。只对通过筛选的候选生成工程。每格是**首轮提案正确数 → 完整通过数**（至多重读一次），不是打板成功率。
 
 | 模型 | 固定权重 | 基准组 | 加入审核示例 |
 |---|---|---:|---:|
@@ -54,10 +66,9 @@ R="/absolute/path/to/llama-completion"
 Q="/absolute/path/to/qwen2.5-0.5b-instruct-q4_k_m.gguf"
 S="/absolute/path/to/smollm2-360m-instruct-q8_0.gguf"
 python -B buddy.py matrix --runner "$R" --model "$Q" --model "$S" --out ../matrix-baseline
-python -B buddy.py run "四层四线风扇转接板，12V，连续4A，启动峰值7A，总压降120mV。" --runner "$R" --model "$Q" --out ../fan-local
 ```
 
-路径用绝对路径，输出目录必须是新的。`matrix` 要求至少两个不同的 GGUF 和相同的推理引擎、线程数、上下文长度及附加示例；单模型用 `run`。只要有一例没通过或有冲突，`matrix` 的退出码就是 1，这是有意的。
+路径用绝对路径，输出目录必须是新的。`matrix` 要求至少两个不同的 GGUF 和相同的推理引擎、线程数、上下文长度及附加示例。只要有一例没通过或有冲突，`matrix` 的退出码就是 1，这是有意的。
 
 原始响应留在 [evidence/baseline.json](../evidence/baseline.json)。不想下载模型，可以只复核留存的回答和打分：
 

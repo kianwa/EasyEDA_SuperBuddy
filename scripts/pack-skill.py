@@ -16,9 +16,10 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from deploy import EXTENSION, FILES, NAME, REPO_ONLY, payload
 from superbuddy import VERSION
 from superbuddy.bridge import extension
-from superbuddy.common import ROOT, digest, inventory, new_output, read, require
+from superbuddy.common import ROOT, canonical, digest, inventory, new_output, read, require
 from superbuddy.evaluation import cases, fixture, replay, suite_id
 from superbuddy.flow import freeze
+from superbuddy.routing import ROUTES, score
 
 
 SKILL_ZIP = "EasyEDA_SuperBuddy_skill.zip"
@@ -96,7 +97,22 @@ def checked_files(building):
         card = files["docs/assets/cases/"+case["id"]+"-summary.svg"]
         require(f"v{VERSION} · {version}".encode() in card,"stale case card: "+case["id"])
     scores = {name:replay(ROOT/"evidence"/(name+".json"))["scores"] for name in ("baseline","augmented")}
+    recorded = read(ROOT/"evidence/badge.json")
+    pins = read(ROOT/"examples/badge-pins.json")
+    audit = recorded["offline_audit"]
+    require(digest(files["examples/badge-pins.json"])==audit["input_sha256"]["intent"] and
+            digest(canonical(pins))==audit["pin_map_sha256"] and len(pins)==audit["logical_pins"] and
+            recorded["status"]=="HOLD" and recorded["extension"]["version"]==VERSION,
+            "badge case and recorded evidence differ")
+    require(set(recorded["crops"])=={"badge-control","badge-schematic","badge-pcb"} and
+            all(digest(files["docs/assets/cases/"+k+".png"])==v["sha256"]
+                for k,v in recorded["crops"].items()),"badge crops differ")
+    home = files["README.md"].decode()
+    require("0基础经验，许愿式硬件开发" in home and all("| "+k+" |" in home for k in ROUTES),
+            "check product tagline and task map")
+    calibration = score(read(ROOT/"evidence/routing.json"))
     return files,dict(status="HOLD",version=VERSION,source_files=count,skill_files=len(files),
+                      routing_models=len(calibration),recorded_case_pins=len(pins),
                       local_links=check_links(files),extension_sha256=digest(files[EXTENSION]),
                       suite_sha256=suite_id(),stored_scores=scores,inference="NOT_RUN",native_eda="NOT_RUN")
 

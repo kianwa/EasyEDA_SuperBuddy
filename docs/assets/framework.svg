@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="624" viewBox="0 0 1060 624" role="img" aria-labelledby="title desc">
+  <title id="title">SuperBuddy：从用户目标到可复核的工程交付</title>
+  <desc id="desc">用户约束和同版证据进入项目工作单。模型提案与确定性计算分开；实机编辑须另行授权并保存重载。结果保留待复核状态，反馈只优化提示和复核顺序。</desc>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.2" fill="#bfd7d5"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#147974"/>
+    </marker>
+    <style>
+      text { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; fill:#0d2b3e; font-size:22px }
+      .main { font-weight:750; font-size:28px }
+      .sub { fill:#365766 }
+      .white { fill:#faffff }
+      .number { font-size:22px; font-weight:700; fill:#0d7976 }
+      .flow { stroke:#147974; stroke-width:4; fill:none; marker-end:url(#arrow) }
+      .frame { fill:#fff; stroke:#a9c9c8; stroke-width:2 }
+    </style>
+  </defs>
+  <rect width="1060" height="624" rx="22" fill="#eff7f6"/>
+  <rect width="1060" height="624" rx="22" fill="url(#dots)"/>
+  <rect x="34" y="28" width="992" height="83" rx="14" fill="#0d2b3e"/>
+  <path d="M60 71h23l13-13h20" stroke="#57eccb" fill="none" stroke-width="4"/>
+  <circle cx="119" cy="58" r="6" fill="none" stroke="#57eccb" stroke-width="4"/>
+  <text x="150" y="80" class="main white">你想做什么？</text>
+  <text x="395" y="78" class="white">用途、不能改的条件、手册、现有工程和验收标准</text>
+  <path d="M259 111v36" class="flow"/>
+  <path d="M737 111v36" class="flow"/>
+  <rect x="34" y="151" width="450" height="144" rx="14" class="frame"/>
+  <text x="62" y="193" class="number">01</text>
+  <text x="112" y="194" class="main">AI 提案</text>
+  <text x="62" y="235" class="sub">拆分需求，提出架构和反例</text>
+  <text x="62" y="268" class="sub">实测模型表现，优先复查漏项</text>
+  <rect x="512" y="151" width="514" height="144" rx="14" class="frame"/>
+  <text x="540" y="193" class="number">02</text>
+  <text x="590" y="194" class="main">项目工作单</text>
+  <text x="540" y="235" class="sub">13 项工程方向 + 10 项工具方向</text>
+  <text x="540" y="268" class="sub">核对原文、前版和冲突，保留未决条件</text>
+  <path d="M484 219h24" class="flow"/>
+  <path d="M737 295v37" class="flow"/>
+  <path d="M259 295v37" class="flow"/>
+  <rect x="34" y="336" width="450" height="144" rx="14" fill="#fff8e0" stroke="#dfbd56" stroke-width="2"/>
+  <text x="62" y="379" class="number">03</text>
+  <text x="112" y="379" class="main">现场操作须另行授权</text>
+  <text x="62" y="420" class="sub">嘉立创 EDA：原理图、布局布线</text>
+  <text x="62" y="453" class="sub">保存、重载、回读、原生检查</text>
+  <rect x="512" y="336" width="514" height="144" rx="14" fill="#e0f4ed" stroke="#74b5a6" stroke-width="2"/>
+  <text x="540" y="379" class="number">04</text>
+  <text x="590" y="379" class="main">本地程序独立复核</text>
+  <text x="540" y="420" class="sub">多层供回路、逐脚连接和实体焊盘</text>
+  <text x="540" y="453" class="sub">BOM、贴片坐标、Gerber 结构及收据</text>
+  <path d="M484 406h24" class="flow"/>
+  <path d="M737 480v37" class="flow"/>
+  <rect x="34" y="521" width="992" height="76" rx="14" fill="#0d2b3e"/>
+  <text x="60" y="568" class="main" style="fill:#ffdb56">HOLD</text>
+  <text x="171" y="567" class="white">交付结论和待补证据</text>
+  <text x="523" y="567" class="white">改版时重验；不自动下单、烧录或上电</text>
+</svg>

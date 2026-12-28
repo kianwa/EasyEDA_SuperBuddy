@@ -1,9 +1,11 @@
 # 上游与许可
 
-本项目新代码见 [MIT](../LICENSE)。不是嘉立创、模型发布方或下列项目官方产品。不附带第三方执行程序、编译产物、客户工程或模型权重。附件中的扩展为本项目独立实现。
+本项目新代码见 [MIT](../LICENSE)。不是嘉立创、模型发布方或下列项目官方产品。不附带第三方执行程序、客户工程或模型权重。附件中的扩展为本项目独立实现。
 
 |来源|使用范围与许可|
 |---|---|
+|[嘉立创 EDA CLI 实机练习](https://oshwhub.com/article/article_lbarnkya)|依据公开题目，在本机独立创建提示符徽章；不复用文章图片、不分发原生库、工程或账户资料|
+|[AI 硬件开发工具生态灵感库](https://oshwhub.com/article/article_lmecuseu)|任务方向与顺序参考，A01–A13、T01–T10 为本项目索引。范围和证据是本项目对照结果，不是主办方认证|
 |[zhoushoujianwork/easyeda-agent](https://github.com/zhoushoujianwork/easyeda-agent/tree/cff9d75db1087ef217d785085cff50327ec8ac70)|设计参照及可选 `easyeda health` 只读集成。上游整体 MIT，`extension/src/beautify` 例外 Apache-2.0；未复制上游连接器、美化模块或编译包|
 |[嘉立创扩展指南](https://prodocs.lceda.cn/cn/api/guide/extension-json.html)、[官方 SDK](https://github.com/easyeda/easyeda-api-sdk/tree/6dd790c92482968f6431709fad80da6cc01b0b07)|SDK Apache-2.0，参照清单、浏览器 IIFE 和 ZIP 约定；用 `@jlceda/pro-api-types` 0.4.34 核过签名。扩展主进程只用 `eda.*` 提供的宿主接口，不加载远程代码|
 |[easyeda/easyeda-eprj3-skill](https://github.com/easyeda/easyeda-eprj3-skill/tree/594be6ebd1febc3001fd3aa3787eba7ffbd37b47)|MIT。固定版本 `scripts` 与 `templates` 在临时目录受限执行，原归档含许可。不是官方客户端导入测试|
@@ -13,9 +15,9 @@
 
 ## 图和吉祥物
 
-- 案例图是工具的输出原件（`preview/*.svg`），由 [picture.py](../superbuddy/picture.py) 按工程数据画出。图里的文字用读者设备上的字体显示。
+- 徽章三张图裁自独立练习的原生画布，裁切区域、源图和成图摘要在[徽章记录](../evidence/badge.json)。直流对比图读取[合成输入](../examples/distribution.json)重算；框架图仅说明工作方式。内部回归的 `preview/*.svg` 由 [picture.py](../superbuddy/picture.py) 按数据绘制。
 - [黄色水豚矢量母版](assets/logo.svg) 为本项目绘制。耳机上的折线与两个焊盘组成闪电。没有引入第三方角色图、贴纸或商标，也不代表获任何品牌授权。
-- 在源码仓库运行 `python -B scripts/brand.py` 可从同一 SVG 导出 [1024 像素透明图](assets/logo.png)、512 像素扩展图标、[横幅](assets/store-banner.jpg) 和 GitHub 社交图 `docs/assets/social-preview.png`。仅维护者重新渲染时需要 Pillow、本地 Chromium 和 Noto Sans SC（SIL OFL 1.1）；可传 `--browser`、`--font` 指定路径。字体文件不随仓库分发，部署 Skill 不运行此脚本。
+- 在源码仓库运行 `python -B scripts/brand.py` 可从同一 SVG 导出 [1024 像素透明图](assets/logo.png)、512 像素扩展图标、[横幅](assets/store-banner.jpg) 和 GitHub 社交图 `docs/assets/social-preview.png`。加 `--keep-logo` 沿用现有图标，只重绘宣传图、直流图和徽标。仅维护者重新渲染时需要 Pillow、本地 Chromium 和 Noto Sans SC（SIL OFL 1.1）；可传 `--browser`、`--font` 指定路径。字体文件不随仓库分发，部署 Skill 不运行此脚本。
 
 ## 依赖从哪里来
 

@@ -1,7 +1,8 @@
 {
-  "tool": "compare",
-  "voltage_V": 12,
-  "continuous_A": 4,
-  "peak_A": 7,
-  "drop_mV": 120
+  "tasks": ["A01", "A07"],
+  "quotes": {
+    "use": "土壤湿度记录器",
+    "interfaces": "通过蓝牙读取",
+    "mechanical": "板框 35 x 28 mm"
+  }
 }

@@ -12,7 +12,8 @@ from .common import ROOT, number, parse, require, schema
 from .runtime import resource
 
 
-NETS = ("VLOAD","PGND","PWM","TACH")
+RAILS = {"VLOAD","PGND","GND","AGND","DGND","VCC","VDD","VBUS","VIN","VOUT",
+         "1V8","3V3","3.3V","5V","12V","24V","+3V3","+5V","+12V","+24V"}
 
 
 def extension():
@@ -54,13 +55,13 @@ def observe(obj, project, doc, kind):
     require(type(obj["drc"]) is bool and all(type(obj[k]) is int and 0<obj[k]<10**7
             for k in ("components","nets")), "incomplete observation")
     known = obj["known"]
-    require(type(known) is list and set(known)<=set(NETS) and len(known)==len(set(known))<=obj["nets"],
+    require(type(known) is list and set(known)<=RAILS and len(known)==len(set(known))<=obj["nets"],
             "invalid net evidence")
-    expected = set(known)&set(NETS[:2]) if kind=="pcb" else set()
+    expected = set(known) if kind=="pcb" else set()
     require(type(obj["paths"]) is list and len(obj["paths"])==len(expected), "missing paths")
     findings = [] if obj["drc"] else ["NATIVE_CHECK_FAILED"]
-    if set(known)!=set(NETS):
-        findings.append("NOT_FULL_BRIDGE_NET_SET")
+    if not known:
+        findings.append("NO_RECOGNIZED_RAIL")
     for p in obj["paths"]:
         schema(p,"net segments min_mil vias")
         require(p["net"] in expected and all(type(p[k]) is int and 0<=p[k]<10**6

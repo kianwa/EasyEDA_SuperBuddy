@@ -2,6 +2,7 @@
 """EasyEDA_SuperBuddy. Engineering assistance only, no automatic board edits or release."""
 import argparse
 import asyncio
+import csv
 import json
 from pathlib import Path
 import subprocess
@@ -9,18 +10,18 @@ import sys
 import tempfile
 import zipfile
 
-from superbuddy import PROTOCOL, VERSION
+from superbuddy import VERSION, dc, delivery, intake, routing
 from superbuddy.bridge import listen, observe, pack
 from superbuddy.common import ROOT, digest, new_output, read, require, write
 from superbuddy.evaluation import augmentation, cases, curate, evaluate, fixture, replay
 from superbuddy.flow import run, verify
 from superbuddy.handoff import compact
-from superbuddy.intent import brief, reconcile
+from superbuddy.intent import brief as fixture_brief, reconcile
 from superbuddy.models import LocalModel
 from superbuddy.runtime import doctor
 
 
-def simulate(dest,editable):
+def regression(dest,editable):
     outputs = {}
     for c in cases():
         key = c["id"]
@@ -34,13 +35,27 @@ def simulate(dest,editable):
                 read_first="每个子目录先看 preview/summary.svg 和 REVIEW_HOLD.md")
 
 
+def simulate(dest):
+    sample = "设计一个电池供电的土壤湿度记录器，通过蓝牙读取，板框 35 x 28 mm。"
+    host = read(ROOT/"examples/host.json")
+    result = intake.run(sample,dest,project="sensor",proposals=[host])
+    check = intake.verify(dest,result["receipt_sha256"])
+    require("A04" in check["tasks"] and not check["editable"],"project plan check failed")
+    return dict(result,source="synthetic host proposal",read_first="REVIEW_HOLD.md")
+
+
 def selfcheck():
     capabilities = doctor()
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp).resolve()
         pack(base/"EasyEDA_SuperBuddy.eext")
-        simulate(base,False)
-    return dict(status="HOLD",version=VERSION,protocol=PROTOCOL,fixtures="PASS",archive="PASS",
+        simulate(base/"sensor")
+        regression(base,False)
+        routing.score(read(ROOT/"evidence/routing.json"))
+        require(dc.screen(read(ROOT/"examples/distribution.json"))["findings"]==["GND/return: VIA_PEAK_LIMIT"],
+                "DC regression failed")
+    return dict(status="HOLD",version=VERSION,protocol=intake.PROTOCOL,fixtures="PASS",archive="PASS",
+                project_plan="PASS",routing_replay="PASS",
                 scope="plan-only local checks; no inference, client or factory",capabilities=capabilities)
 
 
@@ -50,21 +65,46 @@ def parser():
     choices = cli.add_subparsers(dest="cmd",required=True)
     choices.add_parser("doctor",help="本机能力探测").add_argument("--eda",action="store_true",help="只读 easyeda health")
     choices.add_parser("selfcheck",help="离线规则和扩展包冒烟，不调用模型")
-    intro = choices.add_parser("brief",help="获取模型提案契约")
-    plan = choices.add_parser("run",help="从宿主提案或本机模型生成候选")
-    for p in (plan,intro):
+    catalog = choices.add_parser("tasks",help="查看 13+10 个任务的现有覆盖和下一项证据")
+    catalog.add_argument("id",nargs="?",choices=list(routing.ROUTES))
+    intro = choices.add_parser("brief",help="获取通用硬件项目提案格式")
+    project = choices.add_parser("run",help="从任意项目需求生成可复核工作单，不自动改板")
+    project.add_argument("--project",default="unbound",help="本地项目代号；前后版须同名")
+    project.add_argument("--model",type=Path,help="可选本机 GGUF，默认由宿主 Agent 理解需求")
+    project.add_argument("--runner",type=Path)
+    project.add_argument("--calibration",type=Path,help="本机分流校准记录，默认匹配随包实测记录")
+    project.add_argument("--dc",type=Path,help="同版供电与回流路径数据，随工作单保存和复算")
+    project.add_argument("--out",type=Path,required=True)
+    choices.add_parser("demo",help="离线跑一份通用项目工作单").add_argument("--out",type=Path,required=True)
+    calibrate = choices.add_parser("calibrate",help="同题实测本机模型的三种任务分流提示")
+    calibrate.add_argument("--runner",type=Path,required=True)
+    calibrate.add_argument("--model",type=Path,action="append",required=True)
+    calibrate.add_argument("--out",type=Path,required=True)
+    scores = choices.add_parser("scores",help="从原始输出复评任务分流，不调用模型")
+    scores.add_argument("file",nargs="?",type=Path,default=ROOT/"evidence/routing.json")
+    power = choices.add_parser("dc",help="复算供电和回流压降、损耗、接触和过孔余量")
+    power.add_argument("file",type=Path)
+    delivery_check = choices.add_parser("audit",help="只读核对 JLCEDA 网表、物料、坐标和 Gerber 包结构")
+    for name in ("sch","pcb","bom","pnp","gerber","pins","board"):
+        delivery_check.add_argument("--"+name,type=Path,required=name not in ("pins","board"))
+    delivery_check.add_argument("--layers",type=int,required=True)
+    delivery_check.add_argument("--out",type=Path,help="另存到新 JSON 文件")
+    legacy = choices.add_parser("fixture-brief",help="内部回归：固定拓扑提案格式")
+    plan = choices.add_parser("fixture-run",help="内部回归：固定拓扑候选与改版")
+    for p in (project,plan,intro,legacy):
         p.add_argument("text",nargs="?")
         p.add_argument("--text-file",type=Path)
-    plan.add_argument("--proposal",action="append",type=Path,help="宿主 JSON；可多次指定以交叉核对")
+    for p in (project,plan):
+        p.add_argument("--proposal",action="append",type=Path,help="宿主 JSON；可多次指定以交叉核对")
+        p.add_argument("--baseline",type=Path)
+        p.add_argument("--receipt",help="从上次会话独立保留的 SHA-256")
     plan.add_argument("--profile",type=Path,default=ROOT/"examples/bridge.json")
-    plan.add_argument("--baseline",type=Path)
-    plan.add_argument("--receipt",help="从上次会话独立保留的 SHA-256")
-    matrix = choices.add_parser("matrix",help="同一版本、同组案例真实运行本机模型")
+    matrix = choices.add_parser("matrix",help="内部回归：同一版本、同组六例真实运行本机模型")
     for p in (matrix,plan):
         p.add_argument("--model",type=Path,action="append",help="本地 GGUF 绝对路径")
         p.add_argument("--runner",type=Path,help="已审核的 llama-completion 绝对路径")
         p.add_argument("--augment",type=Path,help="仅取第一条合规的合成样本做上下文增强")
-    bench = choices.add_parser("demo",help="六例确定性回放；不冒充模型验证")
+    bench = choices.add_parser("regression",help="内部回归：六例确定性回放，不调用模型")
     for p in (bench,plan,matrix):
         p.add_argument("--plan-only",action="store_true",help="缺构建器时显式只交设计声明与接口草案")
         p.add_argument("--out",type=Path,required=True,help="新目录，父目录须存在")
@@ -97,6 +137,21 @@ def execute(a):
         return selfcheck()
     if a.cmd=="doctor":
         return doctor(a.eda)
+    if a.cmd=="tasks":
+        return dict(status="HOLD",tasks=[routing.route(k) for k in ([a.id] if a.id else routing.ROUTES)])
+    if a.cmd=="calibrate":
+        return routing.calibrate(a.runner,a.model,new_output(a.out))
+    if a.cmd=="scores":
+        return dict(status="HOLD",scores=routing.score(read(a.file)),inference="NOT_RUN")
+    if a.cmd=="dc":
+        return dc.screen(read(a.file))
+    if a.cmd=="audit":
+        result = delivery.audit(a.sch,a.pcb,a.bom,a.pnp,a.gerber,a.layers,pins=a.pins,board=a.board)
+        if a.out:
+            write(new_output(a.out),result)
+        return result
+    if a.cmd=="demo":
+        return simulate(a.out)
     if a.cmd in ("listen","curate") or (a.cmd=="pack" and not a.out.exists()):
         # Single-file exports must not modify an installation, a board, or a sealed result either.
         a.out = new_output(a.out)
@@ -112,6 +167,12 @@ def execute(a):
         write(a.out,result["observation"])
         return result
     if a.cmd in ("verify","context"):
+        if (a.folder/"project.json").is_file():
+            report = intake.verify(a.folder,a.receipt,a.baseline)
+            if a.cmd=="context":
+                return {k:report[k] for k in ("status","revision","next","tasks","review_first","missing",
+                                               "conflicts","dc_screen","dc_findings","baseline_check") if k in report}
+            return report
         report = verify(a.folder,a.receipt,a.baseline)
         result = report if a.cmd=="verify" else compact(a.folder,report,a.baseline)
         if (a.folder/"eco.json").is_file():
@@ -121,21 +182,34 @@ def execute(a):
         return replay(a.matrix,a.augment)
     if a.cmd=="curate":
         return curate(a.input,a.out)
-    if a.cmd in ("brief","run"):
+    if a.cmd in ("brief","run","fixture-brief","fixture-run"):
         require(bool(a.text)!=bool(a.text_file),"give one sentence or --text-file")
         if a.text_file:
             require(a.text_file.stat().st_size<=8192,"intake too large")
             a.text = a.text_file.read_text(encoding="utf-8-sig").strip()
-        seed = brief(a.text)
         if a.cmd=="brief":
-            return seed
+            return intake.brief(a.text)
+        if a.cmd=="fixture-brief":
+            return fixture_brief(a.text)
+        if a.cmd=="run":
+            intake.brief(a.text)
+            require(bool(a.model)==bool(a.runner) and (a.model or not a.calibration),
+                    "local calibration requires --model and --runner")
+            out = new_output(a.out)
+            proposals = [read(p,16384) for p in a.proposal or []]
+            model = routing.local_proposal(a.text,a.runner,a.model,
+                    a.calibration or ROOT/"evidence/routing.json") if a.model else None
+            result = intake.run(a.text,out,project=a.project,proposals=proposals,model=model,dc=read(a.dc) if a.dc else None,
+                                baseline=a.baseline,receipt=a.receipt)
+            checked = intake.verify(out,result["receipt_sha256"],a.baseline)
+            return dict(checked,receipt_sha256=result["receipt_sha256"],read_first="REVIEW_HOLD.md")
     editable = not a.plan_only
     a.out = new_output(a.out)
-    if a.cmd=="demo":
+    if a.cmd=="regression":
         a.out.mkdir()
-        return simulate(a.out,editable)
+        return regression(a.out,editable)
     require(bool(a.model)==bool(a.runner) and not (a.augment and not a.model),"--model and --runner go together")
-    if a.cmd=="run":
+    if a.cmd=="fixture-run":
         require(bool(a.proposal)!=bool(a.model),"provide host --proposal or local --model")
     models = [LocalModel(a.runner,m,augmentation(a.augment)) for m in a.model or []]
     if a.cmd=="matrix":
@@ -159,13 +233,16 @@ def main():
     if hasattr(sys.stdout,"reconfigure"):
         sys.stdout.reconfigure(encoding="utf8")
     try:
-        report = execute(parser().parse_args())
+        args = parser().parse_args()
+        report = execute(args)
         print(json.dumps(report,ensure_ascii=False,allow_nan=False,indent=2))
-        if report.get("conflicts") or any(t["passed"]!=t["total"] for t in report.get("tests",[])):
+        if (report.get("conflicts") or report.get("dc_findings") or
+                (args.cmd in ("dc","audit","observe","listen") and report.get("findings")) or
+                any(t["passed"]!=t["total"] for t in report.get("tests",[]))):
             return 1
         return 0
     except (ValueError,KeyError,OSError,TypeError,AttributeError,IndexError,ImportError,
-            ArithmeticError,subprocess.SubprocessError,zipfile.BadZipFile,asyncio.TimeoutError) as exc:
+            ArithmeticError,csv.Error,subprocess.SubprocessError,zipfile.BadZipFile,asyncio.TimeoutError) as exc:
         print(json.dumps(dict(status="HOLD",error=type(exc).__name__,reason=str(exc)),ensure_ascii=False))
         return 2
 

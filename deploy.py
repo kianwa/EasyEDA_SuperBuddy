@@ -24,6 +24,7 @@ FILES = (
     "docs/README.md", "docs/quick-start.md", "docs/showcase.md", "docs/FEATURES.md", "docs/review.md",
     "docs/acceptance.md", "docs/workflow.md", "docs/models.md", "docs/submission.md", "docs/sources.md",
     "docs/assets/logo.svg", "docs/assets/logo.png", "docs/assets/store-banner.jpg",
+    "docs/assets/framework.svg", "docs/assets/distribution.png", "docs/regression.md",
     "docs/assets/badges/version.svg", "docs/assets/badges/license.svg", "docs/assets/badges/python.svg",
     "docs/assets/badges/easyeda.svg", "docs/assets/badges/track.svg",
     "docs/assets/cases/normal-summary.svg", "docs/assets/cases/overload-summary.svg", "docs/assets/cases/missing-summary.svg",
@@ -31,7 +32,11 @@ FILES = (
     "docs/assets/cases/normal-board.svg", "docs/assets/cases/normal-power.svg", "docs/assets/cases/eco-board.svg",
     "docs/assets/cases/eco-power.svg", "docs/assets/cases/overload-power.svg",
     "examples/bridge.json", "examples/cases.json", "examples/host.json", "examples/reviewed.json",
-    "evidence/baseline.json", "evidence/augmented.json",
+    "evidence/baseline.json", "evidence/augmented.json", "evidence/routing.json", "examples/routes.json",
+    "superbuddy/intake.py", "superbuddy/routing.py", "tests/test_intake.py",
+    "superbuddy/dc.py", "superbuddy/delivery.py", "examples/distribution.json", "tests/test_checks.py",
+    "examples/badge-pins.json", "evidence/badge.json", "docs/assets/cases/badge-control.png",
+    "docs/assets/cases/badge-schematic.png", "docs/assets/cases/badge-pcb.png",
     "superbuddy/__init__.py", "superbuddy/bridge.py", "superbuddy/common.py", "superbuddy/evaluation.py",
     "superbuddy/explain.py", "superbuddy/firmware.py", "superbuddy/flow.py", "superbuddy/handoff.py",
     "superbuddy/intent.py", "superbuddy/models.py", "superbuddy/picture.py", "superbuddy/power.py",
@@ -222,9 +227,9 @@ def main():
     info = doctor()
     print(json.dumps(dict(status="HOLD",version=VERSION,clients=installed,dependencies=dependencies,
                           manifest_sha256=manifest(files)["sha256"],connector=str(next(iter(paths.values()))/EXTENSION),
-                          editable_ready=info["editable_ready"],eda="NOT_RUN",inference="NOT_RUN",
-                          next="重新加载技能；未导入扩展，未修改任何 EDA 工程。" if info["editable_ready"]
-                               else "只能做需求与计划；检查 Node 26+ 和构建器。"),
+                          editable_ready=info["editable_ready"],editable_scope=info["editable_scope"],
+                          eda="NOT_RUN",inference="NOT_RUN",
+                          next="重新加载技能，从项目需求开始。扩展未导入，未修改任何 EDA 工程。"),
                      ensure_ascii=False,indent=2))
 
 

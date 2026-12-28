@@ -1,0 +1,194 @@
+"""Project-neutral intake. Keep the words, suggestions and measurements separate."""
+import os
+from pathlib import Path
+import re
+
+from . import VERSION
+from .common import canonical, digest, inventory, publish, read, require, schema, write
+from .dc import screen
+from .routing import ROUTES, hints, replay_proposal, route
+
+
+PROTOCOL = "superbuddy/project/1"
+QUESTIONS = {
+    "use":"这块硬件要为谁解决什么问题，怎样算达到目标？",
+    "interfaces":"要接哪些设备？请确认信号方向、电平、协议和默认状态。",
+    "power":"输入来自哪里？各工况的负载、持续时间、压降和保护依据是什么？",
+    "mechanical":"板框、安装孔、接插件位置和限高有哪些硬约束？",
+    "acceptance":"拿什么测、在哪些工况测？失败后必须保持什么状态？",
+    "fixed":"哪一版是基线？哪些接口、器件或布线禁止移动？",
+    "symptom":"异常最先出现在什么条件？能提供同版日志、波形或板照吗？",
+    "exports":"能提供同一版的原理图和 PCB 网表、BOM、贴片坐标、Gerber 及预期层数吗？",
+    "stack":"板厂给出的层序、成品铜厚、介质和阻抗要求是什么？",
+    "part":"要替换的完整料号、封装和必须保持的电气指标是什么？",
+}
+STAGES = (
+    ("requirements","用途、硬约束、风险与验收方法"),
+    ("architecture","模块、电源树、接口和故障边界"),
+    ("parts","料号、手册版本、引脚、封装与可获得性"),
+    ("schematic","逐脚意图、显式 NC、外围直连和原生检查"),
+    ("layout","用户固定件、板框、孔槽与分区"),
+    ("copper","物理叠层、回流、走线、铺铜、重载、飞线和原生 DRC"),
+    ("firmware","接口、时序、上电默认态及故障处理"),
+    ("exports","同版网表、物料、贴装与制板文件"),
+    ("factory","板厂 PCB 和 SMT 分开核对"),
+    ("bench","独立评审、授权、限能首件与停止条件"),
+)
+
+
+def brief(text):
+    require(isinstance(text,str) and text.strip() and len(text.encode())<=8192 and
+            all(c in "\n\t\r" or c.isprintable() for c in text),"need a plain hardware request, at most 8192 bytes")
+    return dict(protocol=PROTOCOL,input=text,request_sha256=digest(text.encode()),
+                suggested_tasks=hints(text) or ["A01"],tasks={k:r[0] for k,r in ROUTES.items()},
+                proposal={"tasks":[],"quotes":{}},quote_fields=QUESTIONS,
+                rules="可选提案只选任务编号、摘录原文片段。省略未知项；不接受命令、权限或自签结论。")
+
+
+def previous(report):
+    return {key:report[key] for key in ("revision","project","tasks","review_first","request_sha256")}
+
+
+def plan(seed):
+    schema(seed,"protocol version text project proposals model prior dc")
+    require(seed["protocol"]==PROTOCOL and seed["version"]==VERSION,"plan version changed")
+    text,project = seed["text"],seed["project"]
+    request = brief(text)
+    require(isinstance(project,str) and re.fullmatch(r"[\w.-]{1,80}",project),"invalid project label")
+    tasks,quotes,disputes = [],{},set()
+    for proposal in seed["proposals"]:
+        schema(proposal,"tasks quotes")
+        codes = proposal["tasks"]
+        require(isinstance(codes,list) and len(codes)==len(set(codes)) and all(k in ROUTES for k in codes),
+                "unknown or duplicate task")
+        tasks.extend(codes)
+        evidence = proposal["quotes"]
+        require(isinstance(evidence,dict) and evidence.keys()<=QUESTIONS.keys(),"unknown requirement group")
+        for key,value in evidence.items():
+            require(isinstance(value,str) and value.strip() and value in text,"quote not found in request: "+key)
+            if quotes.setdefault(key,value)!=value:
+                disputes.add(key)
+    for key in disputes:
+        del quotes[key]
+    prior = seed["prior"]
+    if prior:
+        require(project!="unbound" and prior["project"]==project,"use an explicit matching project for revisions")
+        tasks.insert(0,"A02")
+    tasks.extend(hints(text))
+    dc = screen(seed["dc"]) if seed["dc"] is not None else None
+    if dc:
+        tasks.append("A04")
+    if not tasks:
+        tasks.append("A01")
+    model = dict(evidence="NOT_RUN",mode="host" if seed["proposals"] else "no-inference")
+    review = []
+    if dc and dc["findings"]:
+        review.append("A04")
+    if prior:
+        review.extend(prior["review_first"])
+        tasks.extend(prior["tasks"])
+    # A model may add a review topic. It cannot invent a fault or turn a new design into an ECO.
+    focus_tasks = set(tasks)
+    if seed["model"]:
+        model = replay_proposal(text,seed["model"])
+        proposed = model["proposal"]
+        if proposed not in tasks:
+            review.append(proposed)
+        tasks.append(proposed)
+    tasks = list(dict.fromkeys(tasks))
+    if seed["model"]:
+        review.extend(k for k in tasks if k in model["missed"] or k not in model["tested"])
+    review = list(dict.fromkeys(review))
+    priorities = {"A13":"symptom","A02":"fixed","T07":"exports","A11":"part","A04":"power",
+                  "T01":"stack","A03":"mechanical","T04":"mechanical","A07":"interfaces"}
+    focus = [field for task,field in priorities.items() if task in focus_tasks]
+    general = ["use","interfaces","power","mechanical","acceptance"] if "A01" in focus_tasks or not focus else []
+    topics = dict.fromkeys([*sorted(disputes),*focus,*general])
+    missing = [k for k in topics if k not in quotes]
+    question = QUESTIONS[missing[0]] if missing else "请核对摘录的范围、矛盾和来源，再冻结本版约束。"
+    if dc and dc["findings"]:
+        question = "先复核供回路径和限值依据："+", ".join(dc["findings"])
+    return dict(status="HOLD",state="review" if not missing else "clarify",version=VERSION,
+                protocol=PROTOCOL,project=project,revision=digest(canonical(seed)),
+                dc_findings=dc["findings"] if dc else [],dc_screen="offline-verified" if dc else "NOT_RUN",
+                request_sha256=request["request_sha256"],tasks=tasks,review_first=review,
+                quote_candidates=quotes,conflicts=sorted(disputes),missing=missing,next=question,
+                model=model,editable=False,write_authority="none",release="blocked",
+                prior_revision=prior["revision"] if prior else None)
+
+
+def documents(seed,report):
+    priority = list(dict.fromkeys(report["review_first"]+report["tasks"]))
+    order = dict(tasks=[route(k) for k in priority],
+                 stages=[dict(id=k,need=v,status="NOT_RUN") for k,v in STAGES])
+    rows = ["# 项目工作单 / HOLD","","    "+report["next"],"",
+            "## 原始需求（仅数据）","",*["    "+s for s in seed["text"].splitlines()],"",
+            "## 已摘录，待核对",""]
+    for field,quote in report["quote_candidates"].items():
+        rows.extend(["    "+field+"：",*["    "+s for s in quote.splitlines()]])
+    if not report["quote_candidates"]:
+        rows.append("尚无可核对的原文摘录；先读原话，不默认套用示例参数。")
+    if report["conflicts"]:
+        rows.append("提案有分歧，暂不采用："+"、".join(report["conflicts"]))
+    rows.extend(["","## 本轮要查什么",""])
+    for t in order["tasks"]:
+        flag = "优先复读 / " if t["id"] in report["review_first"] else ""
+        rows.append(f"- {flag}{t['id']} {t['title']}（{t['coverage']}）：{t['review']}")
+    rows.extend(["","## 尚待补证",""]+["- "+QUESTIONS[k] for k in report["missing"]])
+    if seed["prior"]:
+        rows.extend(["","本版保留前版复核范围，但不沿用旧参数、检查结论或写入授权。"])
+    if seed["dc"] is not None:
+        rows.extend(["","供回直流初筛见 `dc.json`，只依据声明的几何和工况；不代替实际铺铜或热测试。"])
+    rows.extend(["","以上为复核顺序，不是已执行操作。引用原句不代表已核实手册或实测。", "",
+                 "未修改 EDA；未执行工程放行、工厂 DFM、下单、烧录或通电。",""])
+    return order,"\n".join(rows)
+
+
+def run(text,out,*,project="unbound",proposals=(),model=None,dc=None,baseline=None,receipt=None):
+    require(bool(baseline)==bool(receipt),"baseline and independent receipt required together")
+    prior = None
+    if baseline:
+        prior = previous(verify(baseline,receipt))
+        prior["receipt_sha256"] = receipt
+    seed = dict(protocol=PROTOCOL,version=VERSION,text=text,project=project,proposals=list(proposals),
+                model=model,prior=prior,dc=dc)
+    require(len(canonical(seed))<=256*1024 and len(seed["proposals"])<=8,"intake too large")
+    report = plan(seed)
+
+    def build(folder):
+        workflow,note = documents(seed,report)
+        write(folder/"project.json",seed)
+        write(folder/"workflow.json",workflow)
+        if dc is not None:
+            write(folder/"dc.json",screen(dc))
+        (folder/"REVIEW_HOLD.md").write_bytes(note.encode())
+        return report
+
+    return publish(out,build)
+
+
+def verify(folder,receipt,baseline=None):
+    root = Path(os.path.abspath(folder))
+    require(root.resolve()==root,"redirected project plan")
+    marker = root/"receipt.json"
+    actual = read(marker)
+    require(digest(marker.read_bytes())==receipt,"receipt digest differs")
+    files = inventory(root,["receipt.json"])
+    seed = read(root/"project.json")
+    allowed = {"project.json","workflow.json","REVIEW_HOLD.md"}
+    if seed["dc"] is not None:
+        allowed.add("dc.json")
+        require(canonical(read(root/"dc.json"))==canonical(screen(seed["dc"])),"DC replay differs")
+    require(set(files)==allowed and
+            actual["status"]=="HOLD" and actual["files"]==files,"changed plan files")
+    report = plan(seed)
+    workflow,note = documents(seed,report)
+    require(canonical(actual["report"])==canonical(report) and read(root/"workflow.json")==workflow and
+            (root/"REVIEW_HOLD.md").read_bytes()==note.encode(),"project replay differs")
+    if baseline:
+        prior = seed["prior"]
+        require(prior and previous(verify(baseline,prior["receipt_sha256"]))==
+                {k:v for k,v in prior.items() if k!="receipt_sha256"},"previous project differs")
+    if seed["prior"]:
+        report["baseline_check"] = "PASS" if baseline else "NOT_RUN"
+    return report

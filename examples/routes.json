@@ -1,0 +1,10 @@
+[
+  {"text":"我想做一个能记录花盆湿度的小设备。","task":"A01"},
+  {"text":"Reorganize PCB layout to keep the antenna keepout clear.","task":"A03"},
+  {"text":"检查 24 V 配电回路的峰值压降与孔阵余量。","task":"A04"},
+  {"text":"Prepare firmware pin assignments and timer constraints for a sensor.","task":"A07"},
+  {"text":"替换停产的 ADC，比较候选料号。","task":"A11"},
+  {"text":"Analyze why the first prototype freezes when receiving UART packets.","task":"A13"},
+  {"text":"核对六层板叠层和阻抗参考面。","task":"T01"},
+  {"text":"Plan probe access and bed-of-nails DFT coverage.","task":"T08"}
+]

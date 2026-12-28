@@ -27,10 +27,12 @@ const eda = {
     showConfirmationMessage: (...args) => args.at(-1)(accepted),
     showInputDialog: (...args) => args.at(-1)('01348952')
   },
-  sys_Environment:{getEditorCurrentVersion: ()=>'4.1.128',isEditorCurrentVersionGreaterThanOrEqual:()=>true},
+  sys_Environment:{getEditorCurrentVersion: ()=>'4.1.140',isEditorCurrentVersionGreaterThanOrEqual:()=>false},
   dmt_SelectControl:{getCurrentDocumentInfo:async ()=>target},
   dmt_Project:{getCurrentProjectInfo:async ()=>({uuid:'project'})},
-  pcb_PrimitiveComponent:parts, sch_PrimitiveComponent:parts, pcb_Net:net, sch_Net:net,
+  pcb_PrimitiveComponent:parts, sch_PrimitiveComponent:parts, pcb_Net:net,
+  sch_Netlist:{getNetlist:async()=>JSON.stringify({projectId:'project',
+    components:{C1:{pinInfoMap:{1:{net:'3V3'},2:{net:'GND'}}},R1:{pinInfoMap:{1:{net:'GND'},2:{net:'private'}}}}})},
   pcb_PrimitiveLine:{getAll: async n => [{getState_LineWidth:()=>82,getState_Net:()=>n}]},
   pcb_PrimitiveVia:{getAll: async ()=>[]},
   pcb_Drc:drc, sch_Drc:drc,
@@ -64,6 +66,8 @@ const api = vm.runInNewContext(src+'\nedaEsbuildExportName', {eda,Blob});
   assert.match(messages.at(-1),/切换/);
   drift=false; target.documentType=1; await api.link();
   assert.equal(received.target.kind,'sch'); assert.deepEqual(received.paths,[]);
+  assert.equal(received.nets,3); assert.deepEqual(received.known,['GND','3V3']);
+  assert.ok(!JSON.stringify(received).includes('private'));
   assert.equal(timers.size,0); assert.equal(checks,3);
   console.log('connector: manifest, cancel, DRC=false, duplicate nets, drift, pairing and SCH OK (mock only)');
 })().catch(e=>{console.error(e);process.exitCode=1;});

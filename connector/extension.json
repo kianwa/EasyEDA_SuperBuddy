@@ -3,7 +3,7 @@
   "displayName": "EasyEDA_SuperBuddy",
   "uuid": "a940a39706de4aa3ac244ffd970abe54",
   "description": "EasyEDA_SuperBuddy Agent Skill 的只读取证连接器。你确认一次后，把当前图页的核对摘要交给本机 AI Agent，不改工程。",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "EasyEDA_SuperBuddy Contributors",
   "engines": {"eda": "^4.1.60"},
   "license": "MIT",

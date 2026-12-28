@@ -2,7 +2,9 @@
 var edaEsbuildExportName = (() => {
   const title = 'EasyEDA_SuperBuddy';
   const socket = 'superbuddy-evidence-v1';
-  const nets = ['VLOAD', 'PGND', 'PWM', 'TACH'];
+  // Only common rail names may leave the editor, never custom net names.
+  const rails = ['VLOAD', 'PGND', 'GND', 'AGND', 'DGND', 'VCC', 'VDD', 'VBUS', 'VIN', 'VOUT',
+    '1V8', '3V3', '3.3V', '5V', '12V', '24V', '+3V3', '+5V', '+12V', '+24V'];
   let busy = false;
   const tell = text => eda.sys_Dialog.showInformationMessage(text, title);
   const check = (ok, why) => { if (!ok) throw new Error(why); };
@@ -20,7 +22,8 @@ var edaEsbuildExportName = (() => {
 
   async function context() {
     const version = eda.sys_Environment.getEditorCurrentVersion(true);
-    check(/^4\./.test(version) && eda.sys_Environment.isEditorCurrentVersionGreaterThanOrEqual('4.1.60'),
+    const match = /^4\.(\d+)\.(\d+)$/.exec(version);
+    check(match && (+match[1] > 1 || (+match[1] === 1 && +match[2] >= 60)),
       '需要嘉立创 EDA 专业版 V4.1.60 或更新的 V4。');
     const doc = await eda.dmt_SelectControl.getCurrentDocumentInfo();
     const project = await eda.dmt_Project.getCurrentProjectInfo();
@@ -34,15 +37,29 @@ var edaEsbuildExportName = (() => {
   async function summary(target) {
     await checkStable(target);
     const pcb = target.kind === 'pcb';
-    const ids = await (pcb ? eda.pcb_PrimitiveComponent : eda.sch_PrimitiveComponent).getAllPrimitiveId();
+    const ids = pcb ? await eda.pcb_PrimitiveComponent.getAllPrimitiveId()
+      : await eda.sch_PrimitiveComponent.getAllPrimitiveId('part');
     check(Array.isArray(ids) && ids.length && ids.every(id => typeof id === 'string' && id) &&
       new Set(ids).size === ids.length, '元件记录缺失或重复。');
-    const all = await (pcb ? eda.pcb_Net : eda.sch_Net).getAllNetsName();
+    let all;
+    if (pcb) all = await eda.pcb_Net.getAllNetsName();
+    else {
+      const netlist = JSON.parse(await eda.sch_Netlist.getNetlist('JLCEDA'));
+      check(netlist.projectId === target.project && netlist.components, '网表不属于当前工程。');
+      const names = new Set();
+      for (const part of Object.values(netlist.components)) {
+        for (const pin of Object.values(part.pinInfoMap)) {
+          check(typeof pin.net === 'string', '引脚缺少网络字段。');
+          if (pin.net) names.add(pin.net);
+        }
+      }
+      all = [...names];
+    }
     check(Array.isArray(all) && all.length && all.every(n => typeof n === 'string' && n.trim()) &&
       new Set(all).size === all.length, '网络名称缺失或重复。');
     const paths = [];
     if (pcb) {
-      for (const net of nets.slice(0, 2).filter(n => all.includes(n))) {
+      for (const net of rails.filter(n => all.includes(n))) {
         const lines = await eda.pcb_PrimitiveLine.getAll(net);
         const vias = await eda.pcb_PrimitiveVia.getAll(net);
         check(Array.isArray(lines) && Array.isArray(vias) && lines.length < 20000, '无法读取线路或过孔。');
@@ -62,7 +79,7 @@ var edaEsbuildExportName = (() => {
     check(typeof result === 'boolean', '宿主未返回明确检查结论。');
     check(JSON.stringify(a) === JSON.stringify(await summary(target)), '核对期间数据变化。');
     return {type: 'observation', status: 'HOLD', target, components: a.ids.length,
-      nets: a.names.length, known: nets.filter(n => a.names.includes(n)), paths: a.paths, drc: result};
+      nets: a.names.length, known: rails.filter(n => a.names.includes(n)), paths: a.paths, drc: result};
   }
   async function request(send) {
     if (busy) return tell('已有核对任务，请等待结束。');
@@ -70,7 +87,7 @@ var edaEsbuildExportName = (() => {
     try {
       const target = await context();
       const permission = await confirm(`仅核对当前 ${target.kind} 文档 ${target.doc}，运行原生规则检查。\n` +
-        '包含工程和文档标识、元件/网络计数、指定网络的线宽和孔数，不含完整网表。\n' +
+        '含工程和文档标识、图页元件数、网络数、常见电源网的线宽和孔数。原理图网络按整份网表统计，不传完整网表。\n' +
         (send ? '用一次性配对码交给此电脑上正在等待的 Agent。' : '打开本地另存窗口。'));
       if (permission !== true) return;
       if (send) await exchange(target);

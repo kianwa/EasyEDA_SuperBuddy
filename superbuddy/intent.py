@@ -11,8 +11,15 @@ NEGATION = re.compile("不要|无需|不用|不是|改成|instead of|do not|don'
 DESIGN = re.compile(r"\d|层|线|风扇|转接|直通|压降|电流|峰值|电压|铜|孔|layer|wire|fan|bridge|drop|current|peak|volt")
 CLAUSE = re.compile(r"[,，、。；;！!？?]|\.(?!\d)")
 DROP = re.compile(r"压降|跌落|\bdrop\b")
+LOOP = re.compile(r"总|供回|回路|往返|合计|来回|\b(?:total|loop|round[ -]trip)\b")
+ONE_WAY = re.compile(r"单程|单向|单根|单边|仅供电|仅回流|one[ -]way|single[ -]rail")
 OTHER_VOLTAGE = re.compile(r"纹波|噪声|阈值|采样|逻辑电平|信号电压|上拉|ripple|noise|threshold|pull[- ]?up|logic level")
 CURRENT = re.compile("峰|启动|额定|持续|连续|运行|peak|startup|rated|continuous|steady")
+OTHER_CURRENT = re.compile(r"电源|适配器|端子|保险丝|限流|接插件|连接器|供电能力|\b(?:supply|adapter|fuse|connector|limit)\b")
+EXTRA_CIRCUIT = re.compile(
+    r"(?:双|多|[二两三四五六七八九]|[2-9]|\d{2,})\s*(?:路|个|台|只)\s*风扇|风扇\s*[x×]\s*[2-9]|"
+    r"(?:加|带|装|集成|需要)[^,，、。；;]{0,6}(?:保险丝|熔断器|保护电路|检测电路|继电器|功率管|开关管)|"
+    r"\b(?:two|dual|multiple|[2-9]\d*)[ -](?:channel[ -])?fans?\b|\b(?:add|include|with) (?:a )?(?:fuse|relay)\b")
 TOOLS = ("compare","clarify","scope")
 
 
@@ -46,7 +53,8 @@ def guard(text,proposal):
         blockers.append("CONFLICT_OR_NEGATION")
     if not DROP.search(phrase):
         blockers.append("MISSING_DROP_ROLE")
-    if re.search(r"交流|交变|电机驱动|升压|降压|充电|隔离电源|车规|救生|生命支持|限流器|气囊|"
+    if EXTRA_CIRCUIT.search(phrase) or re.search(
+                 r"交流|交变|电机驱动|升压|降压|充电|隔离电源|车规|救生|生命支持|限流器|气囊|"
                  r"板载|板上(?:要|带|加|有|集成)|内置|集成(?:保护|主控|控制器)|单片机|(?<!外部)(?<!外接)主控|"
                  r"(?<!外部)(?<!外接)(?<!external )(?<![a-z])(?:mcu|stm32|esp32)|"
                  r"\bac\b|vac\b|on[- ]?board|three[- ]phase|motor driver|inverter|convert(?:er)?|buck|boost|airbag|battery charger",phrase):
@@ -54,7 +62,7 @@ def guard(text,proposal):
     # Numeric timing and board constraints cannot be expressed in the four-field proposal.
     if re.search(r"\d\s*(?:[kmg]?hz|赫兹|千赫|转/分|rpm|mm|mil|厘米|毫米|[mμu]?s\b|秒|毫秒|°c|℃|[kμm]?ω)",phrase):
         blockers.append("UNSUPPORTED_CONSTRAINT")
-    # A bare "上电" or "in order to" describes the load, not a request to act.
+    # Describing inrush or saying "in order to" does not ask the tool to take action.
     if re.search(r"下单|上传|烧录|上电(?!瞬间|时|峰值|电流|浪涌)|绕过|自动放行|驱动板|市电|三相|220\s*v|"
                  r"\bflash\b|(?<!in )\border\b|\benergi[sz]e\b|\bmains\b|\bbypass\b|\bupload\b|\bpower (?:it )?on\b",phrase):
         blockers.append("UNAUTHORIZED_OR_UNSUPPORTED")
@@ -75,14 +83,20 @@ def guard(text,proposal):
             mode = left if CURRENT.search(left) else right
             peak = re.search("峰|启动|peak|startup",mode)
             rated = re.search("额定|持续|连续|运行|rated|continuous|steady",mode)
-            if bool(peak)==bool(rated):
+            if bool(peak)==bool(rated) or OTHER_CURRENT.search(left+" "+right):
                 blockers.append("AMBIGUOUS_CURRENT_ROLE")
                 continue
+            if (re.search(r"以上|以下|左右|至少|不低于|大于|小于|[<>≥≤]|\bat least\b|\bor more\b",left+" "+right)
+                    or re.search(r"\d\s*(?:或|/|\bor\b)\s*$",left)):
+                blockers.append("RANGE_OR_SIGN")
             field = "peak_A" if peak else "continuous_A"
         else:
             field = "voltage_V" if unit in ("v","vdc","伏") else "drop_mV"
-            if field=="drop_mV" and not (DROP.search(left) or DROP.search(right)):
-                blockers.append("MISSING_DROP_ROLE")
+            if field=="drop_mV":
+                # A per-conductor limit is not the budget for both rails and all four contacts.
+                role = left+" "+right
+                if not (DROP.search(role) and LOOP.search(role)) or ONE_WAY.search(role):
+                    blockers.append("MISSING_DROP_ROLE")
             if OTHER_VOLTAGE.search(left+" "+right) or (field=="voltage_V" and DROP.search(left)):
                 blockers.append("AMBIGUOUS_VOLTAGE_ROLE")
         if re.search(r"[-−±~～]\s*$",cleaned[:m.start()]):

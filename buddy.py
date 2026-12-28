@@ -11,7 +11,7 @@ import zipfile
 
 from superbuddy import PROTOCOL, VERSION
 from superbuddy.bridge import listen, observe, pack
-from superbuddy.common import ROOT, digest, new_directory, read, require, write
+from superbuddy.common import ROOT, digest, new_output, read, require, write
 from superbuddy.evaluation import augmentation, cases, curate, evaluate, fixture, replay
 from superbuddy.flow import run, verify
 from superbuddy.handoff import compact
@@ -97,6 +97,9 @@ def execute(a):
         return selfcheck()
     if a.cmd=="doctor":
         return doctor(a.eda)
+    if a.cmd in ("listen","curate") or (a.cmd=="pack" and not a.out.exists()):
+        # Single-file exports must not modify an installation, a board, or a sealed result either.
+        a.out = new_output(a.out)
     if a.cmd=="pack":
         require(a.out.suffix==".eext","extension must end in .eext")
         pack(a.out)
@@ -104,7 +107,6 @@ def execute(a):
     if a.cmd in ("listen","observe"):
         if a.cmd=="observe":
             return observe(read(a.file,8192),a.project,a.doc,a.kind)
-        require(not a.out.exists() and a.out.parent.is_dir(),"new observation path required")
         result = asyncio.run(listen(a.project,a.doc,a.kind,
                              announce=lambda code:print("本机单次配对码:",code,file=sys.stderr,flush=True)))
         write(a.out,result["observation"])
@@ -128,7 +130,7 @@ def execute(a):
         if a.cmd=="brief":
             return seed
     editable = not a.plan_only
-    a.out = new_directory(a.out)
+    a.out = new_output(a.out)
     if a.cmd=="demo":
         a.out.mkdir()
         return simulate(a.out,editable)

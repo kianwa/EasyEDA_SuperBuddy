@@ -2,7 +2,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from superbuddy.common import canonical, digest, read
+from buddy import execute, parser
+from superbuddy.common import ROOT, canonical, digest, read
 from superbuddy.flow import run, verify
 from superbuddy.intent import guard
 
@@ -12,6 +13,21 @@ PLAN = dict(tool="compare",voltage_V=12,continuous_A=4,peak_A=7,drop_mV=120)
 
 
 class FlowTests(unittest.TestCase):
+    def test_single_file_exports_respect_protected_trees_before_pairing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name,args in (
+                    ("SKILL.md",["pack","--out",str(folder/"test.eext")]),
+                    ("receipt.json",["curate",str(ROOT/"examples/reviewed.json"),"--out",str(folder/"rows.jsonl")]),
+                    ("board.eprj3",["listen","--project","proj","--doc","test","--kind","pcb",
+                                    "--out",str(folder/"observed.json")])):
+                target = folder/name
+                target.touch()
+                with self.assertRaisesRegex(ValueError,"protected output"):
+                    execute(parser().parse_args(args))
+                self.assertEqual(list(folder.iterdir()),[target])
+                target.unlink()
+
     def test_reject_model_invention_and_unsafe_requests(self):
         self.assertFalse(guard(TEXT,PLAN))
         for text in [TEXT.replace("12V",""),TEXT.replace("7A","8A"),TEXT+" 5 V",TEXT+" 下单",
@@ -48,15 +64,24 @@ class FlowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             for i,(state,text) in enumerate((
                     ("scope",TEXT+"还要板载 STM32 主控。"),
+                    ("scope",TEXT+"加一颗保险丝。"),
+                    ("scope",TEXT+"需要双路风扇。"),
                     ("scope",TEXT+"请你上电。"),
                     ("scope",TEXT.replace("12V","12 V AC")),
                     ("scope",TEXT+"PWM 改为 30 kHz。"),
                     ("clarify",TEXT.replace("总压降","压降未知，纹波")),
+                    ("clarify",TEXT.replace("总压降","单程压降")),
+                    ("clarify",TEXT.replace("总压降","供电线压降")),
+                    ("clarify",TEXT.replace("总压降","压降")),
+                    ("clarify",TEXT.replace("总压降","单程总压降")),
+                    ("clarify",TEXT.replace("连续4A","供电端子额定4A")),
+                    ("clarify",TEXT.replace("连续4A","持续电流未知，电源额定4A")),
+                    ("clarify",TEXT.replace("连续4A","连续4A以上")),
                     ("clarify",TEXT.replace("7A","7A ± 20%")),
                     ("clarify",TEXT.replace("四层","十四层")))):
                 with self.subTest(text=text):
                     out = Path(tmp)/str(i)
-                    self.assertEqual(run(text,PLAN,out)["state"],state)
+                    self.assertEqual(run(text,PLAN,out,editable=False)["state"],state)
                     self.assertFalse((out/"design.json").exists())
 
     def test_plan_and_receipt_cannot_claim_an_editable_result(self):

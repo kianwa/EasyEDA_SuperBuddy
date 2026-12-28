@@ -174,9 +174,9 @@ def node():
 
 
 def isolated(folder):
+    # Use the upstream normal ID generator. Its golden-test mode has produced duplicate ATTR IDs.
     return {**{k:v for k,v in os.environ.items() if k.upper() in ("SYSTEMROOT","SYSTEMDRIVE","WINDIR","LANG")},
-            **{k:str(folder) for k in ("HOME","USERPROFILE","TMP","TEMP","LOCALAPPDATA","APPDATA")},
-            "EPRJ3_DETERMINISTIC":"1"}
+            **{k:str(folder) for k in ("HOME","USERPROFILE","TMP","TEMP","LOCALAPPDATA","APPDATA")}}
 
 
 def health_summary(data):

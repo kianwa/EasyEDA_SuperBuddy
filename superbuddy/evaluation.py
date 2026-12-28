@@ -15,7 +15,7 @@ def cases():
 
 
 def suite_id():
-    files = [ROOT/"examples/cases.json",ROOT/"examples/bridge.json",*sorted((ROOT/"superbuddy").glob("*.py"))]
+    files = [ROOT/"examples/cases.json",ROOT/"examples/bridge.json",ROOT/"buddy.py",*sorted((ROOT/"superbuddy").glob("*.py"))]
     return digest(canonical({p.name:digest(p.read_bytes().replace(b"\r\n",b"\n")) for p in files}))
 
 
@@ -95,23 +95,50 @@ def exercise(model,root,editable):
     for case in cases():
         key = case["id"]
         dest = root/key
+        phase,trace,proposal = "inference",None,None
         try:
             proposal,trace = model.propose(case["text"],data)
+            phase = "baseline"
             require(key!="eco" or base is not None,"no candidate baseline")
             opts = dict(baseline=root/"normal",receipt=base) if key=="eco" else {}
+            phase = "candidate"
             report = run(case["text"],proposal,dest,editable=editable,trace=trace,**opts)
+            phase = "verification"
             receipt = report.pop("receipt_sha256")
             require(verify(dest,receipt)==report,"receipt mismatch")
             if key=="normal" and report["state"]=="candidate":
                 base = receipt
+            phase = "grading"
             result = grade(case,proposal,trace,report)
+            semantic = {f:digest(canonical(read(dest/f))) for f in ("design.json","power.json") if (dest/f).exists()}
+            if report["editable"]:
+                raw = read(dest/"checks.json")["raw"]
+                semantic["pins"] = digest(canonical(raw["pins"]))
             rows[key] = dict(**result,trace=trace,proposal=proposal,receipt_sha256=receipt,
                              state=report["state"],selected=report.get("selected"),editable=report["editable"],
-                             project_sha256=report.get("project_sha256"))
+                             project_sha256=report.get("project_sha256"),semantic=semantic)
         except (ValueError,OSError,KeyError,TypeError,IndexError,subprocess.SubprocessError) as exc:
-            rows[key] = dict(status="HOLD",error=type(exc).__name__)
+            rows[key] = dict(status="HOLD",error=type(exc).__name__,phase=phase,trace=trace)
+            if trace:
+                rows[key]["first_proposal"] = parse(trace["calls"][0]["raw"])==fixture(case)
     return dict(identity=model.identity,rows=rows,passed=sum(x["status"]=="PASS" for x in rows.values()),
                 first=sum(bool(x.get("first_proposal")) for x in rows.values()))
+
+
+def differences(results):
+    conflicts = {}
+    for c in cases():
+        key = c["id"]
+        rows = [m["rows"][key] for m in results]
+        if all("proposal" in r for r in rows):
+            _,fields = reconcile(c["text"],[r["proposal"] for r in rows])
+            if any(r["semantic"]!=rows[0]["semantic"] for r in rows[1:]):
+                fields.append("ENGINEERING_ARTIFACTS")
+            if fields:
+                conflicts[key] = fields
+        else:
+            conflicts[key] = ["INCOMPLETE"]
+    return conflicts
 
 
 def evaluate(models,root,editable):
@@ -119,16 +146,7 @@ def evaluate(models,root,editable):
     require(all(m.extra==models[0].extra for m in models),"unequal context")
     root.mkdir()
     results = [exercise(m,root/f"model-{i+1}",editable) for i,m in enumerate(models)]
-    conflicts = {}
-    for c in cases():
-        key = c["id"]
-        rows = [m["rows"][key] for m in results]
-        if all("proposal" in r for r in rows):
-            _,fields = reconcile(c["text"],[r["proposal"] for r in rows])
-            if fields:
-                conflicts[key] = fields
-        else:
-            conflicts[key] = ["INCOMPLETE"]
+    conflicts = differences(results)
     suite = dict(version=VERSION,protocol=PROTOCOL,suite_sha256=suite_id(),models=results,
                  additional_context_sha256=digest(models[0].extra.encode()),conflicts=conflicts,
                  scope="local inference and offline files" if editable else "local inference and declarations",
@@ -145,6 +163,7 @@ def replay(matrix):
             "version or evaluation set changed")
     models = unique((m["identity"]["gguf_sha256"],m) for m in doc["models"])
     require(models,"no models")
+    require(differences(doc["models"])==doc["conflicts"],"conflicts changed")
     reports = []
     for m in models.values():
         require(set(m["rows"])=={c["id"] for c in cases()},"missing test case")

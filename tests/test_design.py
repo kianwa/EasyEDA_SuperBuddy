@@ -52,6 +52,13 @@ class EngineeringTests(unittest.TestCase):
             self.assertEqual(r["raw"]["pins"],r["netlists"]["sch"])
             self.assertEqual(r["raw"]["physical_copper_records"],[1,2])
             board = root/"candidate/pcb/PCB1.epcb2"
+            sheet = root/"candidate/sch/Schematic1/P1.esch2"
+            source = sheet.read_text(encoding="utf8")
+            attr = next(s for s in reversed(source.splitlines()) if '"type":"ATTR"' in s)
+            sheet.write_text(source+"\n"+attr+"\n",encoding="utf8")
+            with self.assertRaisesRegex(ValueError,"duplicate record ID"):
+                inspect(root/"candidate",design)
+            sheet.write_text(source,encoding="utf8")
             src = board.read_bytes()
             for old,new in [(b'"padNet":"PWM"',b'"padNet":"PGND"'),(b'"viaDiameter":28',b'"viaDiameter":21'),
                             (b'"width":126',b'"width":16')]:

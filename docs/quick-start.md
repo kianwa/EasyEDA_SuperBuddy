@@ -6,16 +6,22 @@
 
 | 用途 | 需要 |
 |---|---|
-| 运行工具 | Python 3.10 或更新。Windows、macOS、Linux 都可以 |
+| 运行工具 | Python 3.10 或更新。Windows x64 实测，macOS 和 Linux 尚待实机验证 |
 | 用一句话驱动 | 能读本地 Skill 并运行终端命令的 AI 客户端，例如 Devin、Claude Code、Codex。没有也能直接用命令行 |
-| 生成可编辑工程 | Node 26。没有的话让安装器下载一份私有的，不改系统环境 |
-| 打开工程、用连接器 | 嘉立创 EDA 专业版 V4.1.60 或更新 |
+| 生成可编辑工程 | Node 26+ 和固定版本的工程生成器。可选私有 Node，不改系统环境 |
+| 打开工程、用连接器 | 嘉立创 EDA 专业版 V4.1.60 或更新的 V4，尚待实机验证 |
 
-不需要 API Key，也不需要另装模型。
+本地工具和示例不需要 API Key，也不需要另装模型。使用 AI 客户端时，模型选择、数据处理和费用按该客户端的设置执行。
 
 ## 安装
 
-下载本仓库后，在仓库目录里运行：
+从可信来源取得源码或 Skill 压缩包，解压后进入包含 `deploy.py` 的目录。默认离线安装：
+
+```bash
+python -B deploy.py --offline
+```
+
+如果缺依赖且允许下载，运行：
 
 ```bash
 python -B deploy.py --fetch --with-node
@@ -24,7 +30,7 @@ python -B deploy.py --fetch --with-node
 安装器依次做四件事：
 
 1. 找到本机已有的 AI 客户端技能目录。
-2. 按固定的 SHA-256 把两个公开依赖下载到缓存。内容对不上就不使用。
+2. 按固定的 SHA-256 核对缓存。只有传了 `--fetch` 才会下载缺少的公开依赖，内容对不上就不使用。
 3. 把技能复制到每个客户端的 `easyeda-superbuddy/` 目录。目录里已有不同内容时停下，不覆盖。
 4. 在每个安装目录里跑一次自检。
 
@@ -41,7 +47,7 @@ python -B deploy.py --fetch --with-node
 | `--fetch` | 下载缺少的工程生成器和本机通信库 |
 | `--with-node` | 和 `--fetch` 一起用。没有 Node 26 时下载官方 26.13.1 到缓存 |
 | `--resources <目录>` | 从你准备好的目录复制依赖，给不能联网的机器用 |
-| `--check` | 只核对已有安装，不写任何文件 |
+| `--check` | 核对已有安装并运行临时自检，不改安装内容 |
 | `--upgrade` | 把未改动的旧版本移到备份目录，再装新版本 |
 | `--uninstall` | 把已安装的技能移到备份目录，不删除 |
 
@@ -60,6 +66,8 @@ python -B deploy.py --fetch --with-node
 
 ## 确认装好了
 
+第一条命令在源码根运行。若安装时指定了 `--host` 或 `--skills-dir`，检查时传入同样的目标。再进入输出中 `clients` 对应的 `path` 运行后两条，确认实际安装的那份技能可用。
+
 ```bash
 python -B deploy.py --check     # 逐文件核对每个客户端里的安装
 python -B buddy.py doctor       # 看本机环境：内存分档、Node、构建器
@@ -67,6 +75,8 @@ python -B buddy.py selfcheck    # 不联网、不调模型的规则自检
 ```
 
 ## 第一次运行
+
+回到解压的源码目录，确认旁边有放输出的空间：
 
 ```bash
 python -B buddy.py demo --out ../superbuddy-demo
@@ -87,7 +97,7 @@ python -B buddy.py demo --out ../superbuddy-demo
 把候选目录里的整个 `candidate/` 文件夹复制到一个新位置，用专业版客户端打开其中的 `SuperBuddyLab.eprj3`。
 不要只复制这一个文件，原理图和 PCB 在旁边的子目录里。
 
-打开后先做复核单里排在最前面的两件事：在层管理器里确认四层叠层，给 PGND 铺铜并重建。
+打开后先核对实际四层叠层、介质和铜厚；由工程人员规划参考平面和功率铜，给 PGND 铺铜并重建。每次改动后都需要另存、重载、核对实际铜形并重新检查，不能沿用示例的压降结论。
 这一步 v1.0.0 还没有在客户端里实测，遇到打不开或显示异常，请带上版本号反馈。
 
 ## 安装连接器（可选）
@@ -118,6 +128,7 @@ python -B deploy.py --uninstall                     # 已安装的技能移到�
 ```
 
 两个命令都不删除文件。如果你改过安装目录里的文件，它们会停下并保持原样，由你决定怎么处理。
+升级只接受版本号更低且清单完整的安装，备份位置需要和安装目录在同一卷。备份重名或目录重定向时停止。多个客户端按顺序处理，不提供事务式回滚，遇到中断先核对各目录和备份，不要盲目重跑。
 备份目录和缓存里的依赖可以自己手动删除。
 
 ## 常见问题
@@ -126,7 +137,7 @@ python -B deploy.py --uninstall                     # 已安装的技能移到�
 |---|---|
 | `editable_ready: false` | 没有 Node 26 或没下载构建器。加 `--fetch --with-node` 重跑安装，或先用 `--plan-only` |
 | `different or incomplete skill` | 目录里是另一个版本，或文件被改过。旧版本用 `--upgrade`；自己改过的先另存再处理 |
-| `choose a new directory` | 输出目录已存在，或它的上级目录不存在。换一个新目录名 |
+| `choose a new directory or file` | 输出目录或文件已存在，或它的上级目录不存在。请换一个新名称 |
 | `protected output tree` | 输出目录放在了技能目录、工程目录或以 `_HOLD` 结尾的目录里。换到别处 |
 | `download digest mismatch` | 下载到的内容和固定散列不一致，文件不会被使用。换网络重试，不要手工替换文件 |
 | AI 客户端里找不到技能 | 重开会话。用 `deploy.py --check` 确认列出的路径是这个客户端的技能目录 |

@@ -24,6 +24,8 @@
 
 改版用 `run ... --baseline <原交付目录> --receipt <原收据摘要> --out <新目录>`。此处只做**离线重新生成并比对**，不在原板增量写入。冻结档案、几何锚点、原理图、器件与接口，允许电流目标引起受控的宽度及孔阵变化。变更自定义档案要另立基线。前后复核同一原件；`context <新目录> --receipt <新摘要> --baseline <原目录>` 返回变化文件。独立保存首次输出的摘要，摘要本身不是签名；不能从待验目录重新生成信任依据。
 
+电流改版要重新明确四个量，不把省略的数字猜成旧值。`verify <新目录> --receipt <新摘要> --baseline <原目录>` 会追查前一版并重建差异；省略 `--baseline` 仅复验本版，`baseline_check` 为 `NOT_RUN`。更换电压、压降预算或档案请另立基线。自定义外铜厚度与实际生成文件不符时只能做计划，不能用计算假设覆盖文件记录。
+
 ## 可选 EDA 证据桥
 
 优先复用已有 [easyeda-agent](https://github.com/zhoushoujianwork/easyeda-agent) 的 `easyeda health` 和已审核的 typed actions。`python -B buddy.py doctor --eda` 只提取状态、版本和窗口数，不打印私有工程名。多窗口、文档不符、保存状态未知或无授权，停止操作。不要为跑演示主动切换用户窗口。

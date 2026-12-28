@@ -2,9 +2,9 @@
   <img src="docs/assets/store-banner.jpg" width="100%" alt="EasyEDA_SuperBuddy · 嘉立创 EDA 专业版 AI Agent Skill · 从一句话到四线风扇转接板" />
 </h1>
 
-**EasyEDA_SuperBuddy** 是给第一次设计电路板的人用的 Agent Skill。把风扇的供电、持续电流、启动峰值和压降预算告诉 Devin、Claude Code 或 Codex，它会比较三种铜宽和过孔方案，解释为什么能选、为什么不能选，再交付可编辑候选工程和固件接口表。
+**EasyEDA_SuperBuddy** 是给第一次设计电路板的人用的 Agent Skill。把风扇的供电电压、持续电流、启动峰值和供回总压降预算告诉 Devin、Claude Code 或 Codex，它会比较三种铜宽和过孔方案，解释每种方案为什么入选或淘汰。通过初筛后，你会拿到可编辑候选工程和固件接口表。
 
-> **先看适用范围**：本版只自动生成外接控制器的四层四线风扇直通转接板。缺数据先问，超限不出工程。所有候选均为 `HOLD`（待复核），不能直接打板或带载。
+> **先看适用范围**：本版只自动生成单台四线风扇的四层直通转接板，控制器和独立保护都在板外。缺数据先问，超限不出工程。所有候选均为 `HOLD`（待复核），不能直接打板或带载。
 
 <p align="center">
   <a href="CHANGELOG.md"><img src="docs/assets/badges/version.svg" alt="版本 v1.0.0" /></a>
@@ -18,29 +18,26 @@
   <a href="docs/showcase.md"><b>实测案例</b></a> ·
   <a href="docs/quick-start.md"><b>快速开始</b></a> ·
   <a href="docs/FEATURES.md"><b>功能清单</b></a> ·
+  <a href="docs/review.md"><b>公开前审查</b></a> ·
   <a href="docs/README.md"><b>文档导航</b></a> ·
   <a href="CHANGELOG.md">更新记录</a>
 </p>
 
 <p align="center">#嘉立创EDA AI生态热身赛</p>
 
-## 一句话需求，SuperBuddy 给出的结论
+## 同一块板，四种结果
 
-下面每张图都是工具对一句原话的**实际输出**（输出目录里的 `preview/summary.svg`），不是手绘示意。
-每个案例只给了一句话，**没有给原理图、网表或坐标**。
+图来自 `demo` 的实际输出。演示用固定的提案、模板和合成档案，不要求用户提供原理图、网表或坐标。
+六例中只有正常、中文和改版三例生成工程；超限、缺项、超范围均不建板。[两款模型实测](docs/models.md)另计，不能把演示成功算成模型答对。
 
 <table>
   <tr>
-    <td align="center" width="25%"><a href="docs/showcase.md#正常12-v4-a峰值-7-a"><img src="docs/assets/cases/cn-summary.svg" alt="正常案例的结论卡" /></a></td>
-    <td align="center" width="25%"><a href="docs/showcase.md#改需求电流提到-6-a峰值-9-a"><img src="docs/assets/cases/eco-summary.svg" alt="改电流后的结论卡" /></a></td>
-    <td align="center" width="25%"><a href="docs/showcase.md#超限10-a峰值-15-a"><img src="docs/assets/cases/overload-summary.svg" alt="超限被拒绝的结论卡" /></a></td>
-    <td align="center" width="25%"><a href="docs/showcase.md#缺数据没给启动峰值"><img src="docs/assets/cases/missing-summary.svg" alt="缺数据时先追问的结论卡" /></a></td>
+    <td align="center" width="50%"><a href="docs/showcase.md#正常12-v4-a峰值-7-a"><img src="docs/assets/cases/cn-summary.svg" alt="初筛通过，选中 126 mil 铜宽" /></a><br/><b>12 V · 连续 4 A · 峰值 7 A</b><br/>12 个通孔，估算压降 78.95 mV</td>
+    <td align="center" width="50%"><a href="docs/showcase.md#改需求电流提到-6-a峰值-9-a"><img src="docs/assets/cases/eco-summary.svg" alt="改版后重新选用 172 mil 铜宽" /></a><br/><b>改为 6 A · 峰值 9 A</b><br/>换成宽铜和 16 个通孔，位置不变</td>
   </tr>
   <tr>
-    <td align="center"><b>12 V · 4 A / 峰值 7 A</b><br/>出工程 · 12 个通孔 · 压降 78.95 / 120 mV</td>
-    <td align="center"><b>改成 6 A / 峰值 9 A</b><br/>自动换宽铜 · 16 个通孔 · 位置不动</td>
-    <td align="center"><b>10 A / 峰值 15 A</b><br/>三档都不够 · 拒绝出工程</td>
-    <td align="center"><b>没给启动峰值</b><br/>先问你 · 不猜数</td>
+    <td align="center" width="50%"><a href="docs/showcase.md#超限10-a峰值-15-a"><img src="docs/assets/cases/overload-summary.svg" alt="三档方案都超出预算" /></a><br/><b>连续 10 A · 峰值 15 A</b><br/>三档都不够，拒绝出工程</td>
+    <td align="center" width="50%"><a href="docs/showcase.md#缺数据没给启动峰值"><img src="docs/assets/cases/missing-summary.svg" alt="缺少峰值电流时先追问" /></a><br/><b>没给启动峰值</b><br/>先追问，不拿额定电流代替</td>
   </tr>
 </table>
 
@@ -53,18 +50,17 @@
 
 **1. 安装 Skill**（自动识别 Devin、Claude Code、Codex 和 `.agents/skills`）
 
-下载本仓库（`Code → Download ZIP` 或 `git clone`），在仓库目录里运行：
+下载本仓库并解压（或用 `git clone`），确认来源后在仓库目录运行。只需要 Python 3.10+，Windows 可用 `py -3`，macOS / Linux 可用 `python3`：
 
 ```bash
-python -B deploy.py --fetch --with-node    # Windows 可用 py -3，macOS / Linux 可用 python3
+python -B deploy.py --offline
 ```
 
-只需要 Python 3.10+。`--fetch` 按固定散列下载工程生成器，`--with-node` 在没有 Node 26 时下载一份私有运行时，
-不改系统环境。也可以直接对 AI 说：
+离线安装不下载。若 `editable_ready` 为 `false`，可先在仓库运行 `python -B buddy.py demo --plan-only --out ../fan-plan`。
+允许下载后运行 `python -B deploy.py --fetch --with-node`：按固定散列准备工程生成器、通信库，缺少 Node 26+ 时下载私有运行时，不改系统环境。也可以直接对 AI 说：
 
 ```text
-请从当前目录安装并自检 EasyEDA_SuperBuddy，允许按清单下载缺少的公开构建依赖，必要时使用私有 Node，
-跑一遍示例并解释结果，不要打开或改动我的 EDA 工程。
+请从当前目录安装并自检 EasyEDA_SuperBuddy，允许按清单下载缺少的公开构建依赖，必要时使用私有 Node，跑一遍示例并解释结果，不要打开或改动我的 EDA 工程。
 ```
 
 **2. 安装连接器（可选）**：想让 Agent 读取你在嘉立创 EDA 专业版里打开的图页时才需要。
@@ -73,12 +69,15 @@ python -B deploy.py --fetch --with-node    # Windows 可用 py -3，macOS / Linu
 **3. 对 Agent 说需求**：
 
 ```text
-用 EasyEDA_SuperBuddy 给我做一块四层四线风扇转接板，12 V、连续 4 A、启动峰值 7 A、
-供回总压降不超过 120 mV，外部控制器调速测速，给我可编辑工程和固件约束。
+用 EasyEDA_SuperBuddy 做四层四线风扇转接板，12 V、连续 4 A、启动峰值 7 A、供回总压降不超过 120 mV，外部控制器调速测速，外部电源独立保护，给我候选工程和固件约束。
 ```
 
-> 不装到 AI 客户端也能先试：`python -B buddy.py demo --out ../superbuddy-demo` 会实际跑完 6 个案例。
+> 已有构建依赖时，不装到 AI 客户端也能在仓库运行 `python -B buddy.py demo --out ../superbuddy-demo`。输出目录必须是新目录。
 > 升级、卸载、离线安装和排障见 [快速开始](docs/quick-start.md)。
+
+**先看结果，不用先看代码。** 打开输出目录里的 `preview/summary.svg` 看结论，再读 `REVIEW_HOLD.md` 里的原因和下一步。请单独保存终端返回的 `receipt_sha256`，下次复验或改版会用到它。
+
+找不到参数？请查风扇手册的持续电流和启动峰值，别把电源的额定电流填进去。这里的“供回总压降”是峰值时整块板的供电、回流和四个接点合计允许损失的电压，不是单根导线的压降。示例中的 120 mV 不是通用推荐值。
 
 ## 它能做什么
 
@@ -86,21 +85,21 @@ python -B deploy.py --fetch --with-node    # Windows 可用 py -3，macOS / Linu
 |---|---|
 | **把一句话变成设计目标** | 读出供电电压、持续电流、启动峰值和压降预算。缺一项就先问，不替你猜 |
 | **判断铜够不够** | 三档铜宽和孔阵，供电、回流一起算，计入热铜、接点和“每排坏一个孔”。压降够但过孔不够，照样淘汰 |
-| **生成可编辑工程** | 嘉立创 EDA 专业版 `.eprj3`：原理图、四层 PCB、BOM。生成后重新读文件，逐脚核对端子、线宽和孔 |
+| **生成可编辑工程** | 嘉立创 EDA 专业版 `.eprj3` 工程目录：原理图、启用四个逻辑铜层的 PCB，另附示例 BOM。生成后逐脚核对端子、线宽和孔 |
 | **交接固件** | 接口契约、信号表、C 和 Rust 常量，绑定工程版本。没确认的电平、阈值明确写成待定 |
 | **改需求** | 绑定上一版的收据重算。器件位置和接线不动，只改铜宽和孔数，并列出变了什么 |
-| **看得懂的结论** | 每次输出结论卡、余量图、分层板图和中文复核单，逐条写明“还差什么、要做什么” |
-| **换模型也稳** | 模型只负责读懂需求，数值由程序按原话核对。多个模型说法不一致就暂停 |
-| **连接嘉立创 EDA** | 可选的只读连接器：你确认一次，取回当前图页的原生检查结果、线宽和孔数 |
+| **看得懂的结论** | 每次输出结论卡和中文复核单。算过供回路才有余量图，有候选才画分层板图 |
+| **比较模型** | 提案交给本机程序复核。基准组 Qwen 通过 4/6、SmolLM2 通过 5/6；同一次请求的提案有分歧就暂停 |
+| **连接嘉立创 EDA** | 可选的只读连接器：经你确认后读取当前页检查结果；PCB 页另查指定电源网络的线宽和孔数。尚未在真实客户端验证 |
 
 v1.0.0 能**自动出工程**的板型是带外部控制器的四层四线风扇直通转接板。完整能力与边界见 [功能清单](docs/FEATURES.md)。
 
-## 为什么可靠
+## 如何复核结果
 
 模型的话不直接当结论。每一步都落到本机能复算的数据上：
 
-- **不猜数**：每个数值都要在你的原话里找到出处。模型多读、漏读或读错，程序按原话拦下。
-- **不只看压降**：同时查发热、单孔电流、端子持续和峰值能力。任何一项余量为零或为负，这一档就淘汰。
+- **核对原话**：程序独立核对四个带单位的数。模型和程序都可能误解自然语言，请核对提案有没有漏掉你的限制。
+- **不只看压降**：同时查损耗、单孔电流、端子持续和峰值能力。任何一项余量为零或为负，这一档就淘汰。
 - **不信报告，读文件**：工程生成后重新解析 `.esch2`、`.epcb2`，核对引脚、焊盘、网络、线宽和每个孔的位置。
 - **图跟着数据走**：结论卡和板图在复验时重新生成并比对，数据或图被改动都会被发现。
 - **默认 HOLD**：候选不等于能打板。还缺的每一项证据都列在复核单里，不会自动放行。
@@ -132,8 +131,7 @@ EasyEDA_SuperBuddy.eext 连接器             运行在嘉立创 EDA 里，只�
 <summary>改电流后重算，保持位置不变</summary>
 
 ```text
-用 EasyEDA_SuperBuddy 把刚才那块风扇转接板改成连续 6 A、启动峰值 9 A，其他不变。
-以上一版为基线，器件位置和接线不要动，告诉我铜宽、孔数和固件接口变了什么。
+用 EasyEDA_SuperBuddy 把四层四线风扇转接板改版：12 V、连续 6 A、启动峰值 9 A、供回总压降 120 mV。以上一版为基线，保持器件位置和接线不变，告诉我铜宽、孔数和固件接口变了什么。
 ```
 
 </details>
@@ -244,7 +242,7 @@ firmware/
 
 - 欢迎提交可公开的反例：一句原话、期望结果、实际结果和复现命令。
 - 请不要提交客户图纸、账户配置、密钥、设备日志或未获授权的手册。
-- 开发与测试：`python -B -X utf8 -m unittest discover -s tests`，`node tests/connector.cjs`。约定见源码仓库的 `AGENTS.md` 和 [Skill 入口](SKILL.md)。
+- 开发与测试：`python -B -X utf8 -m unittest discover -s tests`，`node tests/connector.cjs`。在源码仓库用 `python -B scripts/pack-skill.py --check` 检查公开清单和链接。约定见源码仓库的 `AGENTS.md` 和 [Skill 入口](SKILL.md)。
 - 参赛说明与录屏脚本见 [docs/submission.md](docs/submission.md)，目标验收表见 [docs/acceptance.md](docs/acceptance.md)。
 
 本项目不是嘉立创官方产品。感谢嘉立创 EDA 专业版开放扩展接口，也感谢

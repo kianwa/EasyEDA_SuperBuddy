@@ -21,7 +21,7 @@ EXTENSION = "EasyEDA_SuperBuddy.eext"
 FILES = (
     "LICENSE", "README.md", "SKILL.md", "CHANGELOG.md", "buddy.py", "deploy.py",
     "connector/extension.json", "connector/index.js", "connector/logo.png",
-    "docs/README.md", "docs/quick-start.md", "docs/showcase.md", "docs/FEATURES.md",
+    "docs/README.md", "docs/quick-start.md", "docs/showcase.md", "docs/FEATURES.md", "docs/review.md",
     "docs/acceptance.md", "docs/workflow.md", "docs/models.md", "docs/submission.md", "docs/sources.md",
     "docs/assets/logo.svg", "docs/assets/logo.png", "docs/assets/store-banner.jpg",
     "docs/assets/badges/version.svg", "docs/assets/badges/license.svg", "docs/assets/badges/python.svg",
@@ -40,7 +40,7 @@ FILES = (
     "tests/test_runtime.py", "tests/test_deploy.py", "tests/test_product.py",
 )
 # Maintainer tools and the GitHub social preview are not runtime inputs.
-REPO_ONLY = (".gitattributes", ".gitignore", "AGENTS.md", "scripts/brand.py",
+REPO_ONLY = (".gitattributes", ".gitignore", "AGENTS.md", "scripts/brand.py", "scripts/pack-skill.py",
              "docs/assets/social-preview.png")
 
 

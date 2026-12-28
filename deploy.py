@@ -94,6 +94,8 @@ def matches(dest,expected):
     require(actual.get("product")=="EasyEDA_SuperBuddy" and type(actual.get("version")) is str and
             re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+",actual["version"]) and
             actual.get("sha256")==digest(canonical(actual.get("files"))),"invalid installation manifest")
+    conflict = "different or incomplete skill; use --upgrade for an unmodified older version, or a new --skills-dir"
+    require(actual["version"]==expected["version"],conflict)
     # Different zlib builds may compress identical payloads differently. Verify both the
     # original archive digest and its members, not the compressor's choice of bytes.
     if EXTENSION in files and files[EXTENSION]!=expected["files"][EXTENSION]:
@@ -101,8 +103,7 @@ def matches(dest,expected):
         hashes = dict(expected["files"])
         hashes[EXTENSION] = files[EXTENSION]
         expected = dict(expected,files=hashes,sha256=digest(canonical(hashes)))
-    require(files==expected["files"] and actual==expected,
-            "different or incomplete skill; use --upgrade for an unmodified older version, or a new --skills-dir")
+    require(files==expected["files"] and actual==expected,conflict)
 
 
 def retirement(dest,upgrade=False):

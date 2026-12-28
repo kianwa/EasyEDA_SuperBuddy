@@ -74,9 +74,10 @@ class ProductTests(unittest.TestCase):
             dest = Path(tmp).resolve()/"skills"/NAME
             old = {k:v for k,v in payload().items()}
             old["SKILL.md"] += b"\nolder release\n"
+            old[EXTENSION] = b"previous connector version"
             with patch("deploy.VERSION","0.9.0"):
                 install(dest,old)
-            with self.assertRaisesRegex(ValueError,"different"):
+            with self.assertRaisesRegex(ValueError,"--upgrade"):
                 install(dest,payload())
             version,backup = retire(dest)
             self.assertEqual(version,"0.9.0")

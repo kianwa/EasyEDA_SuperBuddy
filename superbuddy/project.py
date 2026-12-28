@@ -47,14 +47,14 @@ def inspect(project, design):
             "partial project or alternate variant")
     require(read(project/"SuperBuddyLab.eprj3")["name"]==design["name"],"wrong project")
     config,sch,_ = records(project/"sch/Schematic1/Schematic1.ecfg","SCH")
-    _,page,_ = records(project/"sch/Schematic1/P1.esch2","SCH_PAGE")
+    _,page,symbols = records(project/"sch/Schematic1/P1.esch2","SCH_PAGE")
     _,pcb,lib = records(project/"pcb/PCB1.epcb2","PCB")
     def meta(doc):
         row, = doc["META"].values()
         return row
     require(meta(page)["schematic"]==config and meta(sch)["board"]==meta(pcb)["board"] and
             meta(pcb)["board"],"mixed documents")
-    connections, uidsets = {}, []
+    connections, uidsets, footprints = {}, [], {}
     for source,section in ((page,"sch"),(pcb,"pcb")):
         attributes = unique(((r["parentId"],r["key"]),r["value"]) for r in source["ATTR"].values()
                             if r and r["key"] in ("Designator","Unique ID","Footprint","NET","Device"))
@@ -74,6 +74,8 @@ def inspect(project, design):
             require(device["name"]==part["name"] and device["uuid"]==attributes[key,"Device"],"device mismatch")
             uids[ref] = item["attrs"]["Unique ID"] if is_pcb else attributes[key,"Unique ID"]
             if is_pcb:
+                require(attributes[key,"Footprint"]==footprints[ref] and item["locked"] is False,
+                        "footprint binding or lock changed")
                 kind,fp = lib[attributes[key,"Footprint"]]
                 require(kind=="FOOTPRINT" and meta(fp)["title"]==part["footprint"]["name"],"footprint binding")
                 pads = unique((v["num"],(i,v)) for i,v in fp["PAD"].items())
@@ -87,6 +89,26 @@ def inspect(project, design):
                             not any(pad[k] for k in ("padAngle","padOffsetX","padOffsetY")),"pad geometry")
                     address = canonical(["PAD_NET",key,pin,ident]).decode()
                     connections[ref+"."+pin] = pcb["PAD_NET"][address]["padNet"]
+                    pos = [item["x"]+x,item["y"]+y]
+                    require(any(t["layerId"]==1 and t["netName"]==connections[ref+"."+pin] and
+                                pos in ([t["startX"],t["startY"]],[t["endX"],t["endY"]])
+                                for t in pcb["LINE"].values()),"track misses physical pad")
+            else:
+                kind,definition = symbols[device["uuid"]]
+                require(kind=="DEVICE","schematic part identity")
+                info = meta(definition)["attributes"]
+                footprints[ref] = info["Footprint"]
+                kind,sym = symbols[info["Symbol"]]
+                require(kind=="SYMBOL" and meta(sym)["title"]==part["symbol"]["name"],"symbol binding")
+                pins = unique(((a["parentId"],a["key"]),a["value"]) for a in sym["ATTR"].values()
+                              if a and a["key"] in ("Pin Number","Pin Name"))
+                pairs = unique((pins[n,"Pin Number"],pins[n,"Pin Name"]) for n in sym["PIN"])
+                require(pairs==part["pins"],"pin number or symbol function changed")
+                for n,pin in sym["PIN"].items():
+                    endpoint = (item["x"]+pin["x"],item["y"]+pin["y"])
+                    require(any(attributes[v["lineGroup"],"NET"]==pins[n,"Pin Name"] and
+                                endpoint in ((v["startX"],v["startY"]),(v["endX"],v["endY"]))
+                                for v in page["LINE"].values()),"wire misses actual symbol pin")
         if section=="sch":
             expected = sorted((w["net"],*a,*b) for w in design["sch"]["wires"]
                               for a,b in zip(w["points"],w["points"][1:]))
@@ -114,6 +136,10 @@ def inspect(project, design):
                            for t in design["pcb"]["tracks"]),"track width or path changed")
     require(vias==sorted((t["net"],"NORMAL",t["diameter"],t["drill"],*t["at"])
                          for t in design["pcb"]["vias"]),"via geometry changed")
+    for net,_,outer,_,x,y in vias:
+        touching = {layer for name,layer,width,x1,y1,x2,y2 in tracks if name==net and
+                    x1<=x<=x2 and y1==y2 and 2*abs(y-y1)+outer<=width}
+        require(len(touching)==3,"via row not fully inside all three rail widths")
     return dict(pins=connections,uid=uidsets[0],tracks=len(tracks),vias=len(vias),layers=layers,
                 physical_copper_records=physical,project_sha256=digest(canonical(hashes)))
 

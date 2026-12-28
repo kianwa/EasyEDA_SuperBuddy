@@ -5,6 +5,7 @@ import tempfile
 from . import PROTOCOL, VERSION
 from .common import ROOT, canonical, digest, inventory, publish, read, require, write
 from .firmware import contract, export
+from .handoff import workflow
 from .intent import brief, guard
 from .power import compare, geometry
 from .project import bom, emit, inspect, terminals
@@ -23,7 +24,7 @@ def freeze(text,proposal,data):
     return digest(canonical(dict(protocol=PROTOCOL,text=text,proposal=proposal,profile=data)))
 
 
-def verdict(text, proposal, data, result):
+def verdict(text, proposal, result):
     issues = guard(text,proposal)
     if issues:
         return "clarify",issues
@@ -43,10 +44,11 @@ def verify(root,receipt):
     revision = freeze(text,proposal,profile)
     require(revision==r["report"]["revision"],"request revision mismatch")
     power = None if guard(text,proposal) else compare(proposal,profile)
-    state,flags = verdict(text,proposal,profile,power)
+    state,flags = verdict(text,proposal,power)
     require(r["report"]["state"]==state and r["report"]["findings"]==flags,"changed conclusion")
+    require(read(root/"workflow.json")==workflow(r["report"]),"stale work order")
     if power:
-        require(read(root/"power.json")==power,"changed electrical results")
+        require(read(root/"power.json")==power and r["report"]["selected"]==power["selected"],"changed electrical results")
     if state=="candidate":
         design = geometry(select(power),profile)
         require(read(root/"design.json")==design,"changed design")
@@ -74,7 +76,7 @@ def run(text,proposal,dest,*,profile=None,editable=True,baseline=None,receipt=No
     data = read(profile or ROOT/"examples/bridge.json")
     revision = freeze(text,proposal,data)
     power = None if guard(text,proposal) else compare(proposal,data)
-    state,issues = verdict(text,proposal,data,power)
+    state,issues = verdict(text,proposal,power)
     previous = None
     require(bool(baseline)==bool(receipt),"baseline and independent receipt required together")
     if baseline:
@@ -88,6 +90,8 @@ def run(text,proposal,dest,*,profile=None,editable=True,baseline=None,receipt=No
             write(root/"model.json",trace)
         report = dict(status="HOLD",version=VERSION,revision=revision,state=state,
                       findings=issues,editable=False,source="DECLARED_ASSUMPTIONS_ONLY")
+        if trace and trace.get("conflicts"):
+            report["model_conflicts"] = trace["conflicts"]
         if power:
             write(root/"power.json",power)
             report.update(selected=power["selected"],options=[dict(id=c["option"],drop_mV=round(c["drop_mV"],2),
@@ -120,5 +124,6 @@ def run(text,proposal,dest,*,profile=None,editable=True,baseline=None,receipt=No
             write(root/"eco.json",dict(prior_receipt=receipt,goals=delta,old_option=previous["selected"],
                   new_option=report.get("selected"),recheck=CHECKS+["firmware_binding","DC_NETWORK"]))
             require(verify(baseline,receipt)==previous,"baseline changed during ECO")
+        write(root/"workflow.json",workflow(report))
         return report
     return publish(dest,build)

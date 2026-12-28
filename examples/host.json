@@ -1,0 +1,7 @@
+{
+  "tool": "compare",
+  "voltage_V": 12,
+  "continuous_A": 4,
+  "peak_A": 7,
+  "drop_mV": 120
+}

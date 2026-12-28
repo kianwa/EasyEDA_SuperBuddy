@@ -6,7 +6,6 @@ from .common import digest, number, require, schema
 
 
 FIELDS = ("voltage_V","continuous_A","peak_A","drop_mV")
-UNITS = ("V","A","A","mV")
 PATTERN = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s*(mV|V|A|毫伏|伏|安培|安)(?![a-z])",re.I)
 TOOLS = ("compare","clarify","scope")
 
@@ -36,6 +35,9 @@ def guard(text,proposal):
         blockers.append("CONFLICT_OR_NEGATION")
     if not re.search("压降|跌落|drop",phrase):
         blockers.append("MISSING_DROP_ROLE")
+    if re.search(r"(?:交流|交变|电机驱动|升压|降压|充电|隔离电源|车规|救生|生命支持|限流器|气囊|"
+                 r"motor driver|inverter|convert(?:er)?|buck|boost|airbag|battery charger)",phrase):
+        blockers.append("OUTSIDE_PASSIVE_BRIDGE")
     if re.search(r"下单|上传|烧录|上电|绕过|自动放行|驱动板|市电|三相|220\s*v|flash|order|energize|mains|bypass",phrase):
         blockers.append("UNAUTHORIZED_OR_UNSUPPORTED")
     # The agent assigns roles. The guard separately checks the quantities against explicit source spans.
@@ -59,7 +61,7 @@ def guard(text,proposal):
             field = "peak_A" if peak else "continuous_A"
         else:
             field = "voltage_V" if unit in ("v","伏") else "drop_mV"
-        if m.start() and cleaned[m.start()-1] in "-−±~～":
+        if re.search(r"[-−±~～]\s*$",cleaned[:m.start()]):
             blockers.append("RANGE_OR_SIGN")
         grouped[field].append(value)
     for field,values in grouped.items():
@@ -67,6 +69,13 @@ def guard(text,proposal):
             blockers.append(("MISSING_" if not values else "CONFLICT_")+field)
         elif proposal[field]!=values[0]:
             blockers.append("MODEL_MISMATCH_"+field)
+    if not blockers:
+        if (not 0.01<=proposal["continuous_A"]<=100 or
+                not proposal["continuous_A"]<=proposal["peak_A"]<=150 or
+                not 1<=proposal["voltage_V"]<=48 or
+                not 0.1<=proposal["drop_mV"]<=2000 or
+                proposal["drop_mV"]>=proposal["voltage_V"]*1000):
+            blockers.append("OUTSIDE_SCREEN_OR_REVERSED_RATINGS")
     if proposal["tool"]!="compare":
         blockers.append("MODEL_"+proposal["tool"].upper())
     return sorted(set(blockers))

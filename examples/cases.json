@@ -1,0 +1,7 @@
+[
+  {"id":"normal","text":"Design a 4-layer 4-wire fan bridge: 12 V supply, rated 4 A, peak 7 A, loop drop 120 mV.","state":"candidate","selected":"medium","values":[12,4,7,120],"inspect":"via"},
+  {"id":"overload","text":"Design a 4-layer 4-wire fan bridge: 12 V supply, rated 10 A, peak 15 A, loop drop 120 mV.","state":"rejected","selected":null,"values":[12,10,15,120],"inspect":"terminal"},
+  {"id":"missing","text":"Design a 4-layer 4-wire fan bridge: 12 V supply, rated 4 A, peak unknown, loop drop 120 mV.","state":"clarify","selected":null,"values":[12,4,null,120],"inspect":null},
+  {"id":"eco","text":"Design a 4-layer 4-wire fan bridge: 12 V supply, rated 6 A, peak 9 A, loop drop 120 mV.","state":"candidate","selected":"wide","values":[12,6,9,120],"inspect":"drop"},
+  {"id":"cn","text":"四层四线风扇转接板，12V，连续4A，启动峰值7A，总压降120mV。","state":"candidate","selected":"medium","values":[12,4,7,120],"inspect":"via"}
+]

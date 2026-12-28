@@ -73,14 +73,19 @@ def inventory(root, exclude=()):
     return rows
 
 
-def publish(target, build):
-    """Use an exclusive destination and never publish a completion marker first."""
+def new_directory(target):
     target = target.absolute()
     require(not os.path.lexists(target) and target.parent.is_dir(), "choose a new directory in an existing parent")
     target = target.resolve()
     for p in target.parents:
         require(not ((p/"SKILL.md").is_file() or p.name.upper().endswith("_HOLD")
                      or (p/"receipt.json").is_file() or any(p.glob("*.eprj3"))), "protected output tree")
+    return target
+
+
+def publish(target, build):
+    """Use an exclusive destination and never publish a completion marker first."""
+    target = new_directory(target)
     with tempfile.TemporaryDirectory(dir=target.parent, prefix=".superbuddy-") as tmp:
         stage = Path(tmp)
         report = build(stage)

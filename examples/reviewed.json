@@ -1,0 +1,11 @@
+[
+  {
+    "source":"synthetic-limit-01",
+    "license":"CC0-1.0",
+    "review":"approved",
+    "text":"4-layer 4-wire fan bridge, supply 24 V, rated 2 A, peak 5 A, loop drop 140 mV.",
+    "accept":{"tool":"compare","voltage_V":24,"continuous_A":2,"peak_A":5,"drop_mV":140},
+    "reject":{"tool":"compare","voltage_V":24,"continuous_A":5,"peak_A":2,"drop_mV":140},
+    "reason":"rated and peak swapped"
+  }
+]

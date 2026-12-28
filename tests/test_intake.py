@@ -60,6 +60,17 @@ class IntakeTests(unittest.TestCase):
             self.assertEqual(result["missing"],["exports"])
             self.assertFalse(result["editable"])
 
+    def test_new_project_preserves_operating_and_build_constraints(self):
+        text = "想做一台户外记录仪，最低 -20 C，只能单面贴装，有旧版手册。"
+        provided = {"environment":"最低 -20 C","process":"只能单面贴装","evidence":"有旧版手册"}
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)/"outdoor"
+            report = intake.run(text,folder,proposals=[dict(tasks=["A01"],quotes=provided)])
+            self.assertEqual(report["quote_candidates"],provided)
+            self.assertTrue({"power","loads","protection","firmware"}<=set(report["missing"]))
+            self.assertTrue(set(report["missing"]).isdisjoint(provided))
+            self.assertEqual(report["state"],"clarify")
+
     def test_calibration_is_bound_to_model_runtime_and_prompts(self):
         record = read(ROOT/"evidence/routing.json")
         model = record["models"][0]

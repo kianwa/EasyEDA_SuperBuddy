@@ -12,9 +12,16 @@ from .routing import ROUTES, hints, replay_proposal, route
 PROTOCOL = "superbuddy/project/1"
 QUESTIONS = {
     "use":"这块硬件要为谁解决什么问题，怎样算达到目标？",
+    "loads":"要带动哪些负载？每种模式的持续电流、峰值和峰值时长有何依据？",
     "interfaces":"要接哪些设备？请确认信号方向、电平、协议和默认状态。",
     "power":"输入来自哪里？各工况的负载、持续时间、压降和保护依据是什么？",
+    "rails":"输入电源范围、各路输出和允许的供回总压降是多少？",
     "mechanical":"板框、安装孔、接插件位置和限高有哪些硬约束？",
+    "environment":"使用环境、工作温度范围和散热条件是什么？",
+    "protection":"发生故障时要禁止哪些行为？需要怎样的独立保护或关断？",
+    "process":"板厂与装配工艺、批量和成本有哪些限制？",
+    "firmware":"哪些引脚、时钟、存储或其他固件资源已占用或必须保留？",
+    "evidence":"有哪些同版手册、工程、测试记录或其他可核对的资料？",
     "acceptance":"拿什么测、在哪些工况测？失败后必须保持什么状态？",
     "fixed":"哪一版是基线？哪些接口、器件或布线禁止移动？",
     "symptom":"异常最先出现在什么条件？能提供同版日志、波形或板照吗？",
@@ -102,7 +109,12 @@ def plan(seed):
     priorities = {"A13":"symptom","A02":"fixed","T07":"exports","A11":"part","A04":"power",
                   "T01":"stack","A03":"mechanical","T04":"mechanical","A07":"interfaces"}
     focus = [field for task,field in priorities.items() if task in focus_tasks]
-    general = ["use","interfaces","power","mechanical","acceptance"] if "A01" in focus_tasks or not focus else []
+    general = []
+    if "A01" in focus_tasks:
+        general = ["use","loads","interfaces","power","rails","mechanical","environment","protection",
+                   "process","firmware","evidence","acceptance"]
+    elif not focus:
+        general = ["use","evidence","acceptance"]
     topics = dict.fromkeys([*sorted(disputes),*focus,*general])
     missing = [k for k in topics if k not in quotes]
     question = QUESTIONS[missing[0]] if missing else "请核对摘录的范围、矛盾和来源，再冻结本版约束。"

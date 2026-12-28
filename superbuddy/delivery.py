@@ -70,6 +70,9 @@ def order_data(bom,pnp,parts):
     equal({ref:order[1:] for ref,order in orders.items()},
           {ref:(p["Device"],p["Footprint"],p["Value"]) for ref,p in placement.items()},"placement")
     for ref,p in placement.items():
+        for field in ("Supplier Part","Manufacturer Part"):
+            if field in p:
+                require(p[field]==parts[ref][field],f"placement {field} mismatch: {ref}")
         require(p["Layer"] in ("T","B") and int(p["Pins"])>0,"placement side or pads: "+ref)
         number(float(p["Rotation"]),-360,360)
         for axis in ("Ref X","Ref Y","Mid X","Mid Y"):

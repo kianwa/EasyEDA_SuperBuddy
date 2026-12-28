@@ -30,6 +30,8 @@
 
 每段摘录都要在原话里逐字出现。字段可省略，不能提交命令、授权或结论。提案对同一字段摘录不同时，移除有争议的值并要求澄清。出现原文并不代表理解正确；完整约束仍由用户确认。
 
+新项目会保留用途、负载、接口、电源与各电压轨、机械、环境、独立保护、工艺、固件资源、已有证据和验收方法。用 `brief` 的 `quote_fields` 取当前字段名。单项复核只问相关问题，不必先补整张新项目表。
+
 ```bash
 python -B buddy.py run "设计一个电池供电的土壤湿度记录器，通过蓝牙读取，板框 35 x 28 mm。" --project sensor --proposal examples/host.json --out ../sensor-r1
 ```
@@ -56,7 +58,7 @@ python -B buddy.py audit --sch ../exports/sch.net --pcb ../exports/pcb.net --bom
 |---|---|
 | `--sch`、`--pcb` | JLCEDA 2.0.0 JSON。工程标识相同，原理图有 `Symbol`，PCB 不带；UID、器件、封装、C 编号、制造商料号、值及逐脚网络一致。需 `Convert to PCB` 和 `Add into BOM` 均为 `yes` |
 | `--bom` | 含 `Designator`、`Quantity`、`Supplier Part`、`Manufacturer Part`、`Footprint`、`Value`。合并位号用英文逗号分隔，数量和展开后的位号相符 |
-| `--pnp` | 含 `Designator`、`Device`、`Footprint`、`Value`、`Pins`、`Layer`（T/B）、`Rotation`（度）、`Ref X/Y` 和 `Mid X/Y`（后缀 mm）。两张表接受 UTF-8 或带 BOM 的 UTF-16、逗号或制表符分隔 |
+| `--pnp` | 含 `Designator`、`Device`（对应 BOM 制造商料号）、`Footprint`、`Value`、`Pins`（实体焊盘数）、`Layer`（T/B）、`Rotation`（度）、`Ref X/Y` 和 `Mid X/Y`（后缀 mm）。若另有 `Supplier Part` 或 `Manufacturer Part` 列也须匹配。两张表接受 UTF-8 或带 BOM 的 UTF-16、逗号或制表符分隔 |
 | `--gerber`、`--layers` | ZIP 内存在 GTL、GBL、预期数目的 G1…Gn、GKO 和 DRL，逐项校验 CRC。仅结构，不解算图形或网表，不证明这些文件和工程是同版 |
 | `--pins` | 独立的 `位号.脚号 → 网络` JSON 对象；仅明确 NC 才写空串。缺脚、歧义或错网不能通过。格式见[徽章脚表](../examples/badge-pins.json)，不要用待测网表反推预期 |
 | `--board` | 独立的 PCB 回读 JSON，按位号索引；`x`、`y` 是与坐标表同原点的参考点（mil），`rot` 为度、`layer` 为 1/2，`pads` 为数组。逐个核对焊盘号和网名、数量、参考点（容差 0.001 mm）、面及角度；不比较焊盘轮廓 |

@@ -24,9 +24,9 @@ def section(item,rho,peak,continuous):
             require(layer not in resistance,"duplicate parallel layer")
             resistance[layer] = rho*number(p["length_mm"],.001,10000)/(
                 number(p["width_mm"],.001,1000)*number(p["copper_um"],1,1000))
-        nominal = degraded = 1/sum(1/r for r in resistance.values())
+        nominal = degraded = 1/math.fsum(1/r for r in resistance.values())
         out["layer_peak_A"] = {k:peak*nominal/r for k,r in resistance.items()}
-        require(math.isclose(sum(out["layer_peak_A"].values()),peak),"parallel current imbalance")
+        require(math.isclose(math.fsum(out["layer_peak_A"].values()),peak),"parallel current imbalance")
     elif kind=="via":
         schema(item,"kind name count span_mm finished_hole_mm plating_um imbalance limit_peak_A")
         count = item["count"]
@@ -79,7 +79,8 @@ def screen(data):
     def total(field):
         if any(p[field] is None for p in parts):
             return None
-        resistance = sum(p[field] for p in parts)
+        # Receipts compare exact values; built-in float sum changed in Python 3.12.
+        resistance = math.fsum(p[field] for p in parts)
         return dict(loop_mohm=resistance,drop_mV=resistance*peak,loss_W=resistance*continuous**2/1000)
 
     nominal,worst = total("nominal_mohm"),total("one_open_mohm")

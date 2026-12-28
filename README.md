@@ -88,7 +88,7 @@ python -B buddy.py run "核对六层板的叠层、阻抗和回流" --project re
 | 保存并重新打开 | 997 段走线、447 个过孔、2 个铺铜区；两轮原生 PCB DRC 均为 0，最终飞线 0 |
 | 导出物 | 18 组 BOM、294 个贴片位号；Gerber 压缩包 17 项，包含两层内铜和钻孔文件 |
 
-**为什么还不能交厂？** 物理叠层的介质厚度和层序有异常，另一个文件格式检查器仍报 5 项缺字段。两路 I²C 上拉到 5 V，需要核对 3.3 V 主控引脚的容限和掉电行为。实时库存、工厂 PCB/SMT 检查和实物测试均未完成。练习止于本地导出，没有下单。
+**为什么还不能交厂？** 客户端启用了四个铜层，保存文件中也有两层内铜的填充记录，但物理叠层表里找不到两个内铜层和两段介质的记录。文件格式检查还报了 5 项缺字段。两路 I²C 上拉到 5 V，需核对 3.3 V 主控引脚的耐压和掉电行为。库存、工厂 PCB/SMT 检查和实物测试均未完成。练习止于本地导出，没有下单。
 
 [查看排错过程与验收差异](docs/showcase.md) · [实机记录](evidence/badge.json) · [717 脚设计表](examples/badge-pins.json)
 
@@ -122,7 +122,7 @@ python -B buddy.py dc examples/distribution.json
 
 ## 能力地图
 
-对照[官方灵感库](https://oshwhub.com/article/article_lmecuseu)的 13 项 AI Agent 方向和 10 项工具方向。`python -B buddy.py tasks` 可查全部任务，`tasks A04` 可查单项。**已验证**指表内列出的具体步骤；**部分**指仍需人工或其他工具；**规划**只能列出需要的证据，尚不支持自动求解。未实测的环节不算通过。
+对照[官方灵感库](https://oshwhub.com/article/article_lmecuseu)的 13 项 AI Agent 方向和 10 项工具方向。`python -B buddy.py tasks` 可查全部任务，`tasks A04` 可查单项。**12 项部分支持**，仍需人工或其他工具；**11 项处于规划阶段**，能列出需要的证据，尚不支持自动求解。表中的“已验证”只指列出的具体步骤。
 
 ### 13 项 AI Agent 方向
 

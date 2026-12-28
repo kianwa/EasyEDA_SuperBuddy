@@ -135,6 +135,21 @@
       }
     }
   },
+  "saved_board": {
+    "pcb_sha256": "4143f0b46662f81b84b7d3b8faa940bd97a0c804ef83ec983b3baa8cbcbb4328",
+    "enabled_copper_ids": [1, 15, 16, 2],
+    "physical_ids_in_api_stack": [1, 361, 2],
+    "missing_physical_ids": [15, 362, 16, 363],
+    "filled_entries": {"15": 1, "16": 1}
+  },
+  "placement_fields": {
+    "device_matches_bom_mpn": 294,
+    "dedicated_part_columns": [],
+    "blank_value_rows": 267,
+    "blank_value_bom_groups": 9,
+    "blank_type_rows": 284,
+    "blank_datasheet_rows": 2
+  },
   "extension": {
     "version": "1.1.0",
     "installed": true,
@@ -213,6 +228,7 @@
     }
   },
   "blockers": [
+    "missing inner copper and dielectric LAYER_PHYS records in saved PCB",
     "stack order and dielectric values",
     "format validator errors",
     "I2C and protection review",

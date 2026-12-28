@@ -8,6 +8,14 @@ from superbuddy.common import ROOT, canonical, read, write
 
 
 class PowerTests(unittest.TestCase):
+    def test_frozen_drop_budget_has_no_margin_on_any_supported_python(self):
+        data = read(ROOT/"examples/distribution.json")
+        # The archived four-via case previously rounded below this budget on Python 3.11.
+        data["max_drop_mV"] = 104.0729445370317
+        result = dc.screen(data)
+        self.assertEqual(result["one_open_per_bank"]["drop_mV"],data["max_drop_mV"])
+        self.assertIn("LOOP_DROP_LIMIT",result["findings"])
+
     def test_return_fails_despite_drop_and_changes_priority(self):
         data = read(ROOT/"examples/distribution.json")
         result = dc.screen(data)
@@ -81,6 +89,16 @@ class ExportTests(unittest.TestCase):
         self.files["pcb"].write_bytes(canonical(pcb))
         with self.assertRaisesRegex(ValueError,"pin/net mismatch"):
             delivery.audit(**self.files,layers=4)
+
+    def test_extra_placement_identifiers_must_not_contradict_the_bom(self):
+        header,row = self.files["pnp"].read_text(encoding="utf8").splitlines()
+        for column,value in (("Supplier Part","C999"),("Manufacturer Part","wrong-mpn")):
+            with self.subTest(column=column):
+                self.files["pnp"].write_text(f"{header},{column}\n{row},{value}\n",encoding="utf8")
+                with self.assertRaisesRegex(ValueError,"placement.*C1"):
+                    delivery.audit(**self.files,layers=4)
+        self.files["pnp"].write_text(f"{header},Supplier Part,Manufacturer Part\n{row},C123,cap\n",encoding="utf8")
+        self.assertEqual(delivery.audit(**self.files,layers=4)["placements"],1)
 
     def test_physical_duplicates_and_transforms_are_checked(self):
         original = read(self.files["board"])

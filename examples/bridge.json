@@ -1,0 +1,29 @@
+{
+  "basis": "SYNTHETIC-4L-01; isolated four-wire interposer, non-catalog solder lands. External protected supply and controller. NOT a fan or connector specification.",
+  "layers": [
+    {"id":1,"z_mm":0,"copper_um":35},
+    {"id":15,"z_mm":0.18,"copper_um":18},
+    {"id":16,"z_mm":1.42,"copper_um":18},
+    {"id":2,"z_mm":1.6,"copper_um":35}
+  ],
+  "copper_C":85,
+  "hole_mil":12,
+  "plating_um":18,
+  "ring_outer_mil":28,
+  "contact_each_mohm":1,
+  "contact_continuous_A":10,
+  "contact_peak_A":15,
+  "via_peak_A":3,
+  "via_imbalance":1.3,
+  "max_loop_loss_W":1.5,
+  "signal_V":3.3,
+  "pwm_Hz":25000,
+  "pulses_per_rev":2,
+  "controller":"EXTERNAL-LAB",
+  "io":[
+    {"role":"PWM","socket":"J1","pin":"4","peer":"J2","net":"PWM","direction":"open_drain","reset":"high_Z","mux":"TIMER_A_OUT","resources":["TIMER_A","IO_4"]},
+    {"role":"TACH","socket":"J1","pin":"3","peer":"J2","net":"TACH","direction":"input","reset":"input","mux":"TIMER_B_IN","resources":["TIMER_B","IO_3","IRQ_B"]}
+  ],
+  "pwm_loss":"unknown_fan_response",
+  "independent_cutoff":"external_required"
+}

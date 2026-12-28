@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "suite_sha256": "1ef1f3cf6e179c474d345efaff970327da82a71538f5af9f16f1a7dece455209",
+  "version": "1.2.0",
+  "suite_sha256": "1b153428107f86cac5f7804882ec187eaa1045d6bd9235e5e64f47f7ac3f29f9",
   "models": [
     {
       "identity": {

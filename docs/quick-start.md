@@ -95,6 +95,10 @@ python -B buddy.py run "核对六层板的叠层、阻抗和回流" --project re
 
 对 AI 说需求时，助手可以先 `brief` 取格式，再用原话中的证据构造[提案](../examples/host.json)，`run` 生成复核单，`verify` 复验。接下来按[工作流](workflow.md)和可用工具继续。改版、计算和导出文件的完整命令见[功能与输入格式](FEATURES.md)。
 
+## 试试整理摆件和走线
+
+在解压目录运行 `python -B buddy.py tidy examples/layout.json --out ../layout-review`，用浏览器看输出中的 `comparison.svg`。它是合成窗口的对照图，不需要安装连接器，也不会改现有工程。已有板的只读统计、输入格式和反例见[摆件与布线](layout.md)。
+
 ## 什么时候需要打开 EDA
 
 只有需要新建、编辑或核对原生画布时，才确认工作副本和操作范围。不要在日常工作窗口试写。实际分批绘图和布线由宿主助手调用受支持的 EDA 工具完成，单独的 CLI 工作单和只读扩展都不能代办。见[徽章实机案例](showcase.md)。

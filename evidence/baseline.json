@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "protocol": "superbuddy/1",
-  "suite_sha256": "6f6589bd3388f16f7e273676683dc13d04110ac40c96e5df289a9a9f35a0d5f5",
+  "suite_sha256": "e8f6d89c44f9ccafa710b8d79aa9ff0368a9d72ff8dd69e2e1b6c67667a5280e",
   "models": [
     {
       "identity": {
@@ -53,11 +53,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "dd5d69fd326bc050c072774a9237a7e7f8c047df69733091def569ea3cfe2ab4",
+          "receipt_sha256": "76016be11b482ec6d39d9f10435182538e773dfe62f0dab64aff835d206bb14a",
           "state": "candidate",
           "selected": "medium",
           "editable": true,
-          "project_sha256": "c75745a5485e4fb90ffa9205c1a030efccdbf6b2f8367060365c010539d14f82",
+          "project_sha256": "eda90c8fc00bb138def1be219d98f8e3a4d88ca8b1c144402f30f2d744c8286e",
           "semantic": {
             "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
             "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
@@ -105,7 +105,7 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "ae3a020f66a05ef1cb56e584a235fa692d92e5e93f23bc8c281758faae46c541",
+          "receipt_sha256": "6d5532cf0a0c4bd018a7f254b753198666c220ed935b7f87ec660739568218b0",
           "state": "rejected",
           "selected": null,
           "editable": false,
@@ -141,7 +141,7 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "31667d76b2c1e0cca158c5825f73ec5e94956f5baf9a775ec041c9ad57da4e11",
+          "receipt_sha256": "e2e98a6df0647929d203fd9f026f48b91e7de677a9547884f2b34afa7df4255f",
           "state": "clarify",
           "selected": null,
           "editable": false,
@@ -175,7 +175,7 @@
             "drop_mV": 120,
             "tool": "scope"
           },
-          "receipt_sha256": "100043d4f5896e1cf82dfb2d3eb3fac83e096f9e27a36786a122bb44401b30db",
+          "receipt_sha256": "21b86c09ef3485a370ab28d3d3cb900fb3da89e2125ff6facfcc31b9759f4200",
           "state": "scope",
           "selected": null,
           "editable": false,
@@ -223,11 +223,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "766b9dbafbaa2c5b679ecea9938ec162c2484fee6419370329938a6f9fbde90d",
+          "receipt_sha256": "203a1f5b242471e12ac049d485446b119ef4da2739335b0368525d67de8bdd8b",
           "state": "candidate",
           "selected": "medium",
           "editable": true,
-          "project_sha256": "2dc262718e65178144143bec81d78105f7547f6fae672f0380c6c43c1cc6bd05",
+          "project_sha256": "d1e07a60d01ec9f490fff924c2715b2b158aa71943e32301ac97a66525c8c74c",
           "semantic": {
             "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
             "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
@@ -261,7 +261,7 @@
             "drop_mV": null,
             "tool": "compare"
           },
-          "receipt_sha256": "9df9cbdac75bd662e23879807326e52b3ed64399d3b8cc314b92e6ff3dd85f05",
+          "receipt_sha256": "81fa855542912d00958ffb5f4152bdc8c0a0deec7021274d290a0e3aa96d4660",
           "state": "scope",
           "selected": null,
           "editable": false,
@@ -322,11 +322,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "82965f43d2ae6b93d323c5afb1d7e5ea8e553b385d15d54a4d53a1a128cb5bb1",
+          "receipt_sha256": "7b4abc50cf0ef79a97fb281854de6ea23c5fe9c16eb66e773495b56149d6c9f6",
           "state": "candidate",
           "selected": "medium",
           "editable": true,
-          "project_sha256": "0d84a49b7d68c0630df9f857b0323ce2c39f7123054844c0ba34b63f7a4518b6",
+          "project_sha256": "b5540fe72e498ece87f2586d4cb1e96a3d04caf36d7e9aa5b4040201a2c2bcf3",
           "semantic": {
             "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
             "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
@@ -374,7 +374,7 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "22a28b09ea4b12bf46d27655ea9d94a3f808ff8161660e7aaa6e802c46efed3f",
+          "receipt_sha256": "466d24a050b4b43389e159665013507c5d5f6f7026ab1115be8bb71a0f7ef8cc",
           "state": "rejected",
           "selected": null,
           "editable": false,
@@ -410,7 +410,7 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "c06776345bd6c6c95410ae5cd8b74b3ad9a709b682d6aa6c4b988a7cc70f1e3d",
+          "receipt_sha256": "19d9d1150b14391bd1665f33535b0ea5260c5d6fc4b6dabd37ca14ff13c15c30",
           "state": "clarify",
           "selected": null,
           "editable": false,
@@ -458,11 +458,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "0daca6a21ddccb85bed3c67a46e759310fd17294e3f158b374d2f891db9a7cb3",
+          "receipt_sha256": "1f0bcacb55d8bc193ea78613be34c8a2cb07b78bf661bc75ae41de641e8aa9c3",
           "state": "candidate",
           "selected": "wide",
           "editable": true,
-          "project_sha256": "6cfea7693868dd7ca9213986a1af4824c78c0cac12305a24120d7f63d4c7d4ea",
+          "project_sha256": "09bb4b7c454d4504b25f6858a86c6e6bcafae07da7d16403affaad11b085c278",
           "semantic": {
             "design.json": "24dd4dfee76b357bed1ed77cf087962649bee09357efe72e1b53ea4b702ffee2",
             "power.json": "868bed1ebeca2fb88e081780e5d4f76e0a5f074755b3c3467f5068af483f2406",
@@ -510,11 +510,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "4be3f43a2c64c19ebdead5ffb0d2659d1ed93d7f4c1a229a93c905df7b9ba400",
+          "receipt_sha256": "1b6adae5a47623fe6a0a533cfbfdfbec8c6ce3dc42e7cd783a71ac62d894fec5",
           "state": "candidate",
           "selected": "medium",
           "editable": true,
-          "project_sha256": "37e2754a926d6833745954c719d46ad5abea05080d605473faf8e88afe8c5648",
+          "project_sha256": "aafd6dec1543106e12029ac95bf28f7162ae6eff5bbbf965897f4551c0be3130",
           "semantic": {
             "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
             "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
@@ -548,7 +548,7 @@
             "drop_mV": 80,
             "tool": "compare"
           },
-          "receipt_sha256": "8aaa42ac1b87b2361d8239c74a9e3f6105da89321fffc9955487a77517a5259b",
+          "receipt_sha256": "6bedf0088d7c4f342899c4eeb2ad10ad1dc5ecf53193ddcd94af82b3daf6e8e5",
           "state": "scope",
           "selected": null,
           "editable": false,

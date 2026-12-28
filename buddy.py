@@ -10,7 +10,7 @@ import sys
 import tempfile
 import zipfile
 
-from superbuddy import VERSION, dc, delivery, intake, routing
+from superbuddy import VERSION, dc, delivery, intake, layout, routing, tidy
 from superbuddy.bridge import listen, observe, pack
 from superbuddy.common import ROOT, digest, new_output, read, require, write
 from superbuddy.evaluation import augmentation, cases, curate, evaluate, fixture, replay
@@ -54,8 +54,12 @@ def selfcheck():
         routing.score(read(ROOT/"evidence/routing.json"))
         require(dc.screen(read(ROOT/"examples/distribution.json"))["findings"]==["GND/return: VIA_PEAK_LIMIT"],
                 "DC regression failed")
+        trial = tidy.run(read(ROOT/"examples/layout.json"),base/"layout")
+        check = tidy.verify(base/"layout",trial["receipt_sha256"])
+        require(check["after"]["length_mm"]<check["before"]["length_mm"] and
+                check["after"]["bends"]<check["before"]["bends"],"layout regression failed")
     return dict(status="HOLD",version=VERSION,protocol=intake.PROTOCOL,fixtures="PASS",archive="PASS",
-                project_plan="PASS",routing_replay="PASS",
+                project_plan="PASS",routing_replay="PASS",layout_replay="PASS",
                 scope="plan-only local checks; no inference, client or factory",capabilities=capabilities)
 
 
@@ -84,6 +88,14 @@ def parser():
     scores.add_argument("file",nargs="?",type=Path,default=ROOT/"evidence/routing.json")
     power = choices.add_parser("dc",help="复算供电和回流压降、损耗、接触和过孔余量")
     power.add_argument("file",type=Path)
+    inspect = choices.add_parser("inspect-layout",help="只读统计保存的 .epcb2 文件中的摆件、走线和过孔")
+    inspect.add_argument("file",type=Path)
+    inspect.add_argument("--groups",type=Path,help="明确的器件阵列和间距基准")
+    inspect.add_argument("--short-mm",type=float,default=0.1,help="短段复核提示阈值，不是工艺限值")
+    inspect.add_argument("--out",type=Path,help="另存到新 JSON 文件")
+    tidy_cmd = choices.add_parser("tidy",help="离线比较单层局部窗口，生成可复验的摆件与走线建议")
+    tidy_cmd.add_argument("file",type=Path)
+    tidy_cmd.add_argument("--out",type=Path,required=True)
     delivery_check = choices.add_parser("audit",help="只读核对 JLCEDA 网表、物料、坐标和 Gerber 包结构")
     for name in ("sch","pcb","bom","pnp","gerber","pins","board"):
         delivery_check.add_argument("--"+name,type=Path,required=name not in ("pins","board"))
@@ -145,6 +157,15 @@ def execute(a):
         return dict(status="HOLD",scores=routing.score(read(a.file)),inference="NOT_RUN")
     if a.cmd=="dc":
         return dc.screen(read(a.file))
+    if a.cmd=="inspect-layout":
+        result = layout.inspect(a.file,read(a.groups) if a.groups else None,a.short_mm)
+        if a.out:
+            write(new_output(a.out),result)
+        return result
+    if a.cmd=="tidy":
+        report = tidy.run(read(a.file),a.out)
+        tidy.verify(a.out,report["receipt_sha256"])
+        return dict(report,read_first=["comparison.svg","REVIEW_HOLD.md"])
     if a.cmd=="audit":
         result = delivery.audit(a.sch,a.pcb,a.bom,a.pnp,a.gerber,a.layers,pins=a.pins,board=a.board)
         if a.out:
@@ -167,6 +188,12 @@ def execute(a):
         write(a.out,result["observation"])
         return result
     if a.cmd in ("verify","context"):
+        if (a.folder/"window.json").is_file():
+            require(not a.baseline,"layout window already includes the baseline")
+            report = tidy.verify(a.folder,a.receipt)
+            if a.cmd=="context":
+                return {k:report[k] for k in ("status","state","selected","before","after","moved","rerouted")}
+            return report
         if (a.folder/"project.json").is_file():
             report = intake.verify(a.folder,a.receipt,a.baseline)
             if a.cmd=="context":

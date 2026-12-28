@@ -19,7 +19,7 @@
 - 这条命令用仓库里写好的提案代替模型，所以它验证的是工具，不是模型。真实模型跑同一组句子的成绩见[模型如何接力](models.md)。
 - 完成度以“生成后重新读取工程文件”的核对为准，不以工具自己的退出码为准。
 - 图是工具输出目录里的 `preview/*.svg` 原件，不是嘉立创 EDA 截图。
-- 环境：Windows x64，Python 3.14.7，Node 26.13.1，EasyEDA_SuperBuddy v1.1.0，工程生成器 easyeda-eprj3-skill 594be6e。
+- 环境：Windows x64，Python 3.14.7，Node 26.13.1，EasyEDA_SuperBuddy v1.2.0，工程生成器 easyeda-eprj3-skill 594be6e。
 - **全部没有在嘉立创 EDA 客户端里打开，没有跑原生 DRC，没有做 DFM，没有打样和上电。**
 
 ---

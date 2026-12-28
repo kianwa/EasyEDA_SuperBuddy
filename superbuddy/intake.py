@@ -17,6 +17,7 @@ QUESTIONS = {
     "power":"输入来自哪里？各工况的负载、持续时间、压降和保护依据是什么？",
     "rails":"输入电源范围、各路输出和允许的供回总压降是多少？",
     "mechanical":"板框、安装孔、接插件位置和限高有哪些硬约束？",
+    "layout":"哪些器件、走线和回流面必须保留？有同版布局、规则和允许调整的清单吗？",
     "environment":"使用环境、工作温度范围和散热条件是什么？",
     "protection":"发生故障时要禁止哪些行为？需要怎样的独立保护或关断？",
     "process":"板厂与装配工艺、批量和成本有哪些限制？",
@@ -34,8 +35,8 @@ STAGES = (
     ("architecture","模块、电源树、接口和故障边界"),
     ("parts","料号、手册版本、引脚、封装与可获得性"),
     ("schematic","逐脚意图、显式 NC、外围直连和原生检查"),
-    ("layout","用户固定件、板框、孔槽与分区"),
-    ("copper","物理叠层、回流、走线、铺铜、重载、飞线和原生 DRC"),
+    ("layout","用户固定件、板框孔槽、功能分区、回路、分组基准和扇出通道"),
+    ("copper","物理叠层、回流、绕行与转折、孔阵、铺铜、丝印、重载、飞线和原生 DRC"),
     ("firmware","接口、时序、上电默认态及故障处理"),
     ("exports","同版网表、物料、贴装与制板文件"),
     ("factory","板厂 PCB 和 SMT 分开核对"),
@@ -107,7 +108,7 @@ def plan(seed):
         review.extend(k for k in tasks if k in model["missed"] or k not in model["tested"])
     review = list(dict.fromkeys(review))
     priorities = {"A13":"symptom","A02":"fixed","T07":"exports","A11":"part","A04":"power",
-                  "T01":"stack","A03":"mechanical","T04":"mechanical","A07":"interfaces"}
+                  "T01":"stack","A03":"layout","T04":"mechanical","A07":"interfaces"}
     focus = [field for task,field in priorities.items() if task in focus_tasks]
     general = []
     if "A01" in focus_tasks:
@@ -151,6 +152,12 @@ def documents(seed,report):
         rows.extend(["","本版保留前版复核范围，但不沿用旧参数、检查结论或写入授权。"])
     if seed["dc"] is not None:
         rows.extend(["","供回直流初筛见 `dc.json`，只依据声明的几何和工况；不代替实际铺铜或热测试。"])
+    if "A03" in priority:
+        rows.extend(["","## 摆件与走线复核","",
+                     "- 先按功能流、实际脚位和回流划分区域，保留固定件、机械通道、隔离带和关键回路。",
+                     "- 参照 Skill 的 docs/layout.md；用 inspect-layout 读保存副本。仅在明确边界内用 tidy 比较局部候选。",
+                     "- 比较阵列偏差、各网长度、折点、短段和换层原因，不能用规整度抵消电气退步。",
+                     "- 授权写入后仍须保存重载，核逐脚连接、实填铜、飞线、原生 DRC 和正反面丝印。"])
     rows.extend(["","以上为复核顺序，不是已执行操作。引用原句不代表已核实手册或实测。", "",
                  "未修改 EDA；未执行工程放行、工厂 DFM、下单、烧录或通电。",""])
     return order,"\n".join(rows)

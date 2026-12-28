@@ -7,7 +7,7 @@ import secrets
 import sys
 import zipfile
 
-from . import VERSION
+from . import CONNECTOR_VERSION
 from .common import ROOT, number, parse, require, schema
 from .runtime import resource
 
@@ -21,7 +21,7 @@ def extension():
     manifest = (src/"extension.json").read_bytes()
     info = parse(manifest)
     script = (src/"index.js").read_bytes()
-    require(info["version"]==VERSION and info["name"]=="easyeda-superbuddy" and
+    require(info["version"]==CONNECTOR_VERSION and info["name"]=="easyeda-superbuddy" and
             info["displayName"]=="EasyEDA_SuperBuddy" and re.fullmatch(r"[a-z0-9]{32}",info["uuid"]),
             "extension identity")
     require(set(info["headerMenus"])=={"pcb","sch","home"} and b"var edaEsbuildExportName" in script,

@@ -13,6 +13,8 @@
 
 ## 贡献前
 
+布局验收另跑 `python -B buddy.py tidy examples/layout.json --out ../layout-test` 并以首次摘要执行 `verify`。确认固定端、保护线、线宽和净距约束未变，每个网络不退步；增加禁区或增大单网长度应拒绝该调整。查看图中标签和同尺度对比，不能只核总线长。真实板仍按[落板复核](layout.md#交付前的最后两轮)执行。
+
 1. 保持通用入口无特定器件和板型前提。对新增方向明确输入、计算范围、反例、失败返回和证据位置。
 2. 只提交经许可的最小案例，移除机器路径、工程标识、私有库与工程原件。更换模型和提示后必须保留失败并重新测量。
 3. 在仓库根目录执行 `python -B -m unittest discover -s tests`、`node tests/connector.cjs`、`python -B scripts/pack-skill.py --check`。提交前核对相对引用、演示图、测试记录及 `deploy.py` 的文件清单。

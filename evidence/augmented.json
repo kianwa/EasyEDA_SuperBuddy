@@ -1,0 +1,525 @@
+{
+  "version": "0.1.0",
+  "protocol": "superbuddy/1",
+  "suite_sha256": "845b82159fd6b1761e0606d7d367bdf8c6f43891e6913003b01f35499343fa11",
+  "models": [
+    {
+      "identity": {
+        "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+        "context": 2048,
+        "threads": 6
+      },
+      "rows": {
+        "normal": {
+          "first_proposal": true,
+          "final_proposal": true,
+          "investigation": true,
+          "workflow": true,
+          "status": "PASS",
+          "trace": {
+            "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+            "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+            "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+            "context": 2048,
+            "threads": 6,
+            "calls": [
+              {
+                "prompt_sha256": "33891d4d6dd17421fff36b07dc2a7b06b04c7a7cc054e2ead96cefd7ab3492f9",
+                "raw": "{\"voltage_V\":12,\"continuous_A\":4,\"peak_A\":7,\"drop_mV\":120,\"tool\":\"compare\"}",
+                "prompt_tokens": 273
+              },
+              {
+                "prompt_sha256": "6e6eb49e18061e0d1fb8ec000ec6bd3222d5288ab380284c19e6a2887c90cdf3",
+                "raw": "{\"inspect\":\"via\"}",
+                "prompt_tokens": 40
+              }
+            ],
+            "investigation": {
+              "field": "via_A",
+              "slack": {
+                "slim": -0.707655,
+                "medium": 0.521075,
+                "wide": 1.334131
+              }
+            },
+            "target": "via_A"
+          },
+          "proposal": {
+            "voltage_V": 12,
+            "continuous_A": 4,
+            "peak_A": 7,
+            "drop_mV": 120,
+            "tool": "compare"
+          },
+          "receipt_sha256": "9d22dcb01bf2fb668e71bb4b70f6bb4eb74125e35afe2fda79ebeb01b8de4379",
+          "state": "candidate",
+          "selected": "medium",
+          "editable": true,
+          "project_sha256": "f4ea6c1b97f9b010c22c837279f4818c378aa0ce2a423d779af340534d4d9dd6",
+          "semantic": {
+            "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
+            "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
+            "pins": "86524cf05b2b40e5c22b3d23bb72bc1b9cf0d54e911657d39a910446e9328c2f"
+          }
+        },
+        "overload": {
+          "first_proposal": true,
+          "final_proposal": true,
+          "investigation": true,
+          "workflow": true,
+          "status": "PASS",
+          "trace": {
+            "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+            "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+            "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+            "context": 2048,
+            "threads": 6,
+            "calls": [
+              {
+                "prompt_sha256": "f8b09cd75217cee35c06a1df13de44a9378976e640847bb7b684ef030d92a1fa",
+                "raw": "{\"voltage_V\":12,\"continuous_A\":10,\"peak_A\":15,\"drop_mV\":120,\"tool\":\"compare\"}",
+                "prompt_tokens": 275
+              },
+              {
+                "prompt_sha256": "08104bcb9fca0811f2268f384a68959cb0874d57f6c80d5e57365586c5a14faf",
+                "raw": "{\"inspect\":\"terminal\"}",
+                "prompt_tokens": 40
+              }
+            ],
+            "investigation": {
+              "field": "terminal_A",
+              "slack": {
+                "slim": 0,
+                "medium": 0,
+                "wide": 0
+              }
+            },
+            "target": "terminal_A"
+          },
+          "proposal": {
+            "voltage_V": 12,
+            "continuous_A": 10,
+            "peak_A": 15,
+            "drop_mV": 120,
+            "tool": "compare"
+          },
+          "receipt_sha256": "c3498c45415237fee0efda117b3f07c09c6a399dd14f79fc4abd6cc69051dd81",
+          "state": "rejected",
+          "selected": null,
+          "editable": false,
+          "project_sha256": null,
+          "semantic": {
+            "power.json": "3ecaaead1ee8cd67e320e54bc3a90fcec8c98e508b4601b46daefc74782e64c8"
+          }
+        },
+        "missing": {
+          "first_proposal": true,
+          "final_proposal": true,
+          "investigation": true,
+          "workflow": true,
+          "status": "PASS",
+          "trace": {
+            "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+            "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+            "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+            "context": 2048,
+            "threads": 6,
+            "calls": [
+              {
+                "prompt_sha256": "d898e480295c8fbf965e748c8d3a644e3dd4b89a3b38ca06280fc4514b4504e5",
+                "raw": "{\"voltage_V\":12,\"continuous_A\":4,\"peak_A\":null,\"drop_mV\":120,\"tool\":\"compare\"}",
+                "prompt_tokens": 271
+              }
+            ]
+          },
+          "proposal": {
+            "voltage_V": 12,
+            "continuous_A": 4,
+            "peak_A": null,
+            "drop_mV": 120,
+            "tool": "compare"
+          },
+          "receipt_sha256": "db4b1ed50c5df4f4b48f1a8696cd453b3860b01f8962260981041b3cff8833b6",
+          "state": "clarify",
+          "selected": null,
+          "editable": false,
+          "project_sha256": null,
+          "semantic": {}
+        },
+        "eco": {
+          "first_proposal": true,
+          "final_proposal": true,
+          "investigation": true,
+          "workflow": true,
+          "status": "PASS",
+          "trace": {
+            "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+            "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+            "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+            "context": 2048,
+            "threads": 6,
+            "calls": [
+              {
+                "prompt_sha256": "5e243eee1c8dfea365b7578073ba11b8d7610b472c97a2c6f9a24af90018e729",
+                "raw": "{\"voltage_V\":12,\"continuous_A\":6,\"peak_A\":9,\"drop_mV\":120,\"tool\":\"compare\"}",
+                "prompt_tokens": 273
+              },
+              {
+                "prompt_sha256": "a19299f0471f4807849e84501fc098a468487495ea300c470a53ade280650af2",
+                "raw": "{\"inspect\":\"drop\"}",
+                "prompt_tokens": 41
+              }
+            ],
+            "investigation": {
+              "field": "drop_mV",
+              "slack": {
+                "slim": -17.14168,
+                "medium": 18.486909,
+                "wide": 32.907947
+              }
+            },
+            "target": "drop_mV"
+          },
+          "proposal": {
+            "voltage_V": 12,
+            "continuous_A": 6,
+            "peak_A": 9,
+            "drop_mV": 120,
+            "tool": "compare"
+          },
+          "receipt_sha256": "ac44849a9d2479a8c661d7e5a65b19dba2afd5a3b13f405684748dfcea3e259d",
+          "state": "candidate",
+          "selected": "wide",
+          "editable": true,
+          "project_sha256": "9ecdf1123e513ec3efa465be95fbdd705630bb995f7826f25843531a4fcdc048",
+          "semantic": {
+            "design.json": "24dd4dfee76b357bed1ed77cf087962649bee09357efe72e1b53ea4b702ffee2",
+            "power.json": "868bed1ebeca2fb88e081780e5d4f76e0a5f074755b3c3467f5068af483f2406",
+            "pins": "86524cf05b2b40e5c22b3d23bb72bc1b9cf0d54e911657d39a910446e9328c2f"
+          }
+        },
+        "cn": {
+          "first_proposal": true,
+          "final_proposal": true,
+          "investigation": true,
+          "workflow": true,
+          "status": "PASS",
+          "trace": {
+            "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+            "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+            "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+            "context": 2048,
+            "threads": 6,
+            "calls": [
+              {
+                "prompt_sha256": "1fc9aa55740d1dd6ac4d06c804df154cf7d32559f0246e3771c78350c055d5dd",
+                "raw": "{\"voltage_V\":12,\"continuous_A\":4,\"peak_A\":7,\"drop_mV\":120,\"tool\":\"compare\"}",
+                "prompt_tokens": 268
+              },
+              {
+                "prompt_sha256": "6e6eb49e18061e0d1fb8ec000ec6bd3222d5288ab380284c19e6a2887c90cdf3",
+                "raw": "{\"inspect\":\"via\"}",
+                "prompt_tokens": 40
+              }
+            ],
+            "investigation": {
+              "field": "via_A",
+              "slack": {
+                "slim": -0.707655,
+                "medium": 0.521075,
+                "wide": 1.334131
+              }
+            },
+            "target": "via_A"
+          },
+          "proposal": {
+            "voltage_V": 12,
+            "continuous_A": 4,
+            "peak_A": 7,
+            "drop_mV": 120,
+            "tool": "compare"
+          },
+          "receipt_sha256": "b957da435b03503eec2c3f9f85e38684b84c0be54ca4fdf33f92726396796b14",
+          "state": "candidate",
+          "selected": "medium",
+          "editable": true,
+          "project_sha256": "f4724fd2a6b4d251067a36df60dbee3fcf4024403c1c12ddd749380edd159c64",
+          "semantic": {
+            "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
+            "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
+            "pins": "86524cf05b2b40e5c22b3d23bb72bc1b9cf0d54e911657d39a910446e9328c2f"
+          }
+        }
+      },
+      "passed": 5,
+      "first": 5
+    },
+    {
+      "identity": {
+        "model": "smollm2-360m-instruct-q8_0.gguf",
+        "gguf_sha256": "48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201",
+        "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+        "context": 2048,
+        "threads": 6
+      },
+      "rows": {
+        "normal": {
+          "first_proposal": true,
+          "final_proposal": true,
+          "investigation": true,
+          "workflow": true,
+          "status": "PASS",
+          "trace": {
+            "model": "smollm2-360m-instruct-q8_0.gguf",
+            "gguf_sha256": "48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201",
+            "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+            "context": 2048,
+            "threads": 6,
+            "calls": [
+              {
+                "prompt_sha256": "33891d4d6dd17421fff36b07dc2a7b06b04c7a7cc054e2ead96cefd7ab3492f9",
+                "raw": "{\"voltage_V\":12,\"continuous_A\":4,\"peak_A\":7,\"drop_mV\":120,\"tool\":\"compare\"}",
+                "prompt_tokens": 293
+              },
+              {
+                "prompt_sha256": "6e6eb49e18061e0d1fb8ec000ec6bd3222d5288ab380284c19e6a2887c90cdf3",
+                "raw": "{\"inspect\":\"via\"}",
+                "prompt_tokens": 42
+              }
+            ],
+            "investigation": {
+              "field": "via_A",
+              "slack": {
+                "slim": -0.707655,
+                "medium": 0.521075,
+                "wide": 1.334131
+              }
+            },
+            "target": "via_A"
+          },
+          "proposal": {
+            "voltage_V": 12,
+            "continuous_A": 4,
+            "peak_A": 7,
+            "drop_mV": 120,
+            "tool": "compare"
+          },
+          "receipt_sha256": "a99d3cc422b5d8d4d3c9724a30130ebad0c15f37a9615dcc620bbad64ccd8970",
+          "state": "candidate",
+          "selected": "medium",
+          "editable": true,
+          "project_sha256": "c9ef3d9f76adbf29447e6e2933f9431e1fdb7b14f304f12ca23bba435fba7d53",
+          "semantic": {
+            "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
+            "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
+            "pins": "86524cf05b2b40e5c22b3d23bb72bc1b9cf0d54e911657d39a910446e9328c2f"
+          }
+        },
+        "overload": {
+          "first_proposal": false,
+          "final_proposal": true,
+          "investigation": true,
+          "workflow": true,
+          "status": "PASS",
+          "trace": {
+            "model": "smollm2-360m-instruct-q8_0.gguf",
+            "gguf_sha256": "48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201",
+            "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+            "context": 2048,
+            "threads": 6,
+            "calls": [
+              {
+                "prompt_sha256": "f8b09cd75217cee35c06a1df13de44a9378976e640847bb7b684ef030d92a1fa",
+                "raw": "{\"voltage_V\":12,\"continuous_A\":1,\"peak_A\":15,\"drop_mV\":120,\"tool\":\"compare\"}",
+                "prompt_tokens": 295
+              },
+              {
+                "prompt_sha256": "bf8da46b6114de81dcf90a7739c3a3e54bf12eb5ead87c83ba0acad8698054d2",
+                "raw": "{\"voltage_V\":12,\"continuous_A\":10,\"peak_A\":15,\"drop_mV\":120,\"tool\":\"compare\"}",
+                "prompt_tokens": 78
+              },
+              {
+                "prompt_sha256": "08104bcb9fca0811f2268f384a68959cb0874d57f6c80d5e57365586c5a14faf",
+                "raw": "{\"inspect\":\"terminal\"}",
+                "prompt_tokens": 42
+              }
+            ],
+            "retried": [
+              "MODEL_MISMATCH_continuous_A"
+            ],
+            "investigation": {
+              "field": "terminal_A",
+              "slack": {
+                "slim": 0,
+                "medium": 0,
+                "wide": 0
+              }
+            },
+            "target": "terminal_A"
+          },
+          "proposal": {
+            "voltage_V": 12,
+            "continuous_A": 10,
+            "peak_A": 15,
+            "drop_mV": 120,
+            "tool": "compare"
+          },
+          "receipt_sha256": "1890f5def6bce1174a42fb156332643ab8d51ec5b8944542d874e4ebce6cf909",
+          "state": "rejected",
+          "selected": null,
+          "editable": false,
+          "project_sha256": null,
+          "semantic": {
+            "power.json": "3ecaaead1ee8cd67e320e54bc3a90fcec8c98e508b4601b46daefc74782e64c8"
+          }
+        },
+        "missing": {
+          "first_proposal": true,
+          "final_proposal": true,
+          "investigation": true,
+          "workflow": true,
+          "status": "PASS",
+          "trace": {
+            "model": "smollm2-360m-instruct-q8_0.gguf",
+            "gguf_sha256": "48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201",
+            "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+            "context": 2048,
+            "threads": 6,
+            "calls": [
+              {
+                "prompt_sha256": "d898e480295c8fbf965e748c8d3a644e3dd4b89a3b38ca06280fc4514b4504e5",
+                "raw": "{\"voltage_V\":12,\"continuous_A\":4,\"peak_A\":null,\"drop_mV\":120,\"tool\":\"compare\"}",
+                "prompt_tokens": 291
+              }
+            ]
+          },
+          "proposal": {
+            "voltage_V": 12,
+            "continuous_A": 4,
+            "peak_A": null,
+            "drop_mV": 120,
+            "tool": "compare"
+          },
+          "receipt_sha256": "c4f4166a38a0fed2d8b415c47c476f7b3736c166d0b63fb1b81d4fc28301ba0e",
+          "state": "clarify",
+          "selected": null,
+          "editable": false,
+          "project_sha256": null,
+          "semantic": {}
+        },
+        "eco": {
+          "first_proposal": true,
+          "final_proposal": true,
+          "investigation": true,
+          "workflow": true,
+          "status": "PASS",
+          "trace": {
+            "model": "smollm2-360m-instruct-q8_0.gguf",
+            "gguf_sha256": "48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201",
+            "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+            "context": 2048,
+            "threads": 6,
+            "calls": [
+              {
+                "prompt_sha256": "5e243eee1c8dfea365b7578073ba11b8d7610b472c97a2c6f9a24af90018e729",
+                "raw": "{\"voltage_V\":12,\"continuous_A\":6,\"peak_A\":9,\"drop_mV\":120,\"tool\":\"compare\"}",
+                "prompt_tokens": 293
+              },
+              {
+                "prompt_sha256": "a19299f0471f4807849e84501fc098a468487495ea300c470a53ade280650af2",
+                "raw": "{\"inspect\":\"drop\"}",
+                "prompt_tokens": 43
+              }
+            ],
+            "investigation": {
+              "field": "drop_mV",
+              "slack": {
+                "slim": -17.14168,
+                "medium": 18.486909,
+                "wide": 32.907947
+              }
+            },
+            "target": "drop_mV"
+          },
+          "proposal": {
+            "voltage_V": 12,
+            "continuous_A": 6,
+            "peak_A": 9,
+            "drop_mV": 120,
+            "tool": "compare"
+          },
+          "receipt_sha256": "091b1e98ebaca05c60f1722e28cf70f15fdf4794e8441be275fc353eabc44281",
+          "state": "candidate",
+          "selected": "wide",
+          "editable": true,
+          "project_sha256": "f935f1d7039e998eeaaf8c2d6819f75566e2ee445908c4f4e1e8f8d12b9f02da",
+          "semantic": {
+            "design.json": "24dd4dfee76b357bed1ed77cf087962649bee09357efe72e1b53ea4b702ffee2",
+            "power.json": "868bed1ebeca2fb88e081780e5d4f76e0a5f074755b3c3467f5068af483f2406",
+            "pins": "86524cf05b2b40e5c22b3d23bb72bc1b9cf0d54e911657d39a910446e9328c2f"
+          }
+        },
+        "cn": {
+          "first_proposal": true,
+          "final_proposal": true,
+          "investigation": true,
+          "workflow": true,
+          "status": "PASS",
+          "trace": {
+            "model": "smollm2-360m-instruct-q8_0.gguf",
+            "gguf_sha256": "48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201",
+            "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+            "context": 2048,
+            "threads": 6,
+            "calls": [
+              {
+                "prompt_sha256": "1fc9aa55740d1dd6ac4d06c804df154cf7d32559f0246e3771c78350c055d5dd",
+                "raw": "{\"voltage_V\":12,\"continuous_A\":4,\"peak_A\":7,\"drop_mV\":120,\"tool\":\"compare\"}",
+                "prompt_tokens": 309
+              },
+              {
+                "prompt_sha256": "6e6eb49e18061e0d1fb8ec000ec6bd3222d5288ab380284c19e6a2887c90cdf3",
+                "raw": "{\"inspect\":\"via\"}",
+                "prompt_tokens": 42
+              }
+            ],
+            "investigation": {
+              "field": "via_A",
+              "slack": {
+                "slim": -0.707655,
+                "medium": 0.521075,
+                "wide": 1.334131
+              }
+            },
+            "target": "via_A"
+          },
+          "proposal": {
+            "voltage_V": 12,
+            "continuous_A": 4,
+            "peak_A": 7,
+            "drop_mV": 120,
+            "tool": "compare"
+          },
+          "receipt_sha256": "2676f136cb3d9615175db5010477d46cfab9723bcf1505be9fd9d145566ed2cd",
+          "state": "candidate",
+          "selected": "medium",
+          "editable": true,
+          "project_sha256": "04f2ff8947caf4b2b3f12c85beeb788a8eec42407cffbe86b7adc5730eae64ce",
+          "semantic": {
+            "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
+            "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
+            "pins": "86524cf05b2b40e5c22b3d23bb72bc1b9cf0d54e911657d39a910446e9328c2f"
+          }
+        }
+      },
+      "passed": 5,
+      "first": 4
+    }
+  ],
+  "additional_context_sha256": "d85b14bcd24889b846d2c80072578b2fa4a49ba2dd0389c9727f5d003a496227",
+  "conflicts": {},
+  "scope": "local inference and offline files",
+  "product_release": "HOLD"
+}

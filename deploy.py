@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Install an audited local EasyEDA_SuperBuddy checkout without modifying existing skills."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+from superbuddy import VERSION
+from superbuddy.bridge import pack
+from superbuddy.common import ROOT, canonical, digest, read, require, write
+from superbuddy.runtime import RESOURCES, doctor, node, portable, resource
+
+
+NAME = "easyeda-superbuddy"
+EXTENSION = "EasyEDA_SuperBuddy.eext"
+FILES = (
+    "LICENSE", "README.md", "SKILL.md", "buddy.py", "deploy.py",
+    "connector/extension.json", "connector/index.js", "connector/logo.png",
+    "docs/acceptance.md", "docs/workflow.md", "docs/models.md", "docs/submission.md", "docs/sources.md",
+    "examples/bridge.json", "examples/cases.json", "examples/host.json", "examples/reviewed.json",
+    "evidence/baseline.json", "evidence/augmented.json",
+    "superbuddy/__init__.py", "superbuddy/bridge.py", "superbuddy/common.py", "superbuddy/evaluation.py",
+    "superbuddy/firmware.py", "superbuddy/flow.py", "superbuddy/handoff.py", "superbuddy/intent.py",
+    "superbuddy/models.py", "superbuddy/power.py", "superbuddy/project.py", "superbuddy/runtime.py",
+    "tests/connector.cjs", "tests/test_design.py", "tests/test_flow.py", "tests/test_models.py",
+    "tests/test_runtime.py", "tests/test_deploy.py",
+)
+
+
+def hosts():
+    home = Path.home()
+    devin = (Path(os.environ.get("APPDATA", home/"AppData/Roaming"))/"devin" if os.name=="nt"
+             else Path(os.environ.get("XDG_CONFIG_HOME",home/".config"))/"devin")
+    return {"devin":devin/"skills","claude":home/".claude/skills","codex":home/".codex/skills",
+            "agents":home/".agents/skills"}
+
+
+def destinations(selected=None,explicit=None):
+    if explicit:
+        return {"custom":explicit.expanduser().absolute()/NAME}
+    paths = hosts()
+    selected = selected or [k for k,path in paths.items() if path.is_dir() or path.parent.is_dir()] or ["agents"]
+    return {k:paths[k]/NAME for k in selected}
+
+
+def payload():
+    files = {}
+    for name in FILES:
+        path = ROOT/name
+        require(path.is_file() and path.resolve()==path and 0<path.stat().st_size<=2**20,
+                "missing, linked or invalid package member: "+name)
+        files[name] = path.read_bytes()
+    with tempfile.TemporaryDirectory() as folder:
+        ext = Path(folder)/EXTENSION
+        pack(ext)
+        files[EXTENSION] = ext.read_bytes()
+    return files
+
+
+def manifest(files):
+    hashes = {k:digest(v) for k,v in sorted(files.items())}
+    return dict(product="EasyEDA_SuperBuddy",version=VERSION,files=hashes,sha256=digest(canonical(hashes)))
+
+
+def matches(dest,expected):
+    require(dest.is_dir() and dest.resolve()==dest.absolute() and not dest.is_symlink(), "redirected skill")
+    files = {}
+    for path in dest.rglob("*"):
+        require(not path.is_symlink() and path.resolve()==path.absolute(),"linked member")
+        if not path.is_file() or "__pycache__" in path.relative_to(dest).parts:
+            continue
+        key = path.relative_to(dest).as_posix()
+        if key!="installed.json":
+            require(key in expected["files"] and path.stat().st_size<=2**20,"unexpected member: "+key)
+            files[key] = digest(path.read_bytes())
+    actual = read(dest/"installed.json")
+    # Different zlib builds may compress identical payloads differently. Verify both the
+    # original archive digest and its members, not the compressor's choice of bytes.
+    if EXTENSION in files and files[EXTENSION]!=expected["files"][EXTENSION]:
+        pack(dest/EXTENSION)
+        hashes = dict(expected["files"])
+        hashes[EXTENSION] = files[EXTENSION]
+        expected = dict(expected,files=hashes,sha256=digest(canonical(hashes)))
+    require(files==expected["files"] and actual==expected,
+            "different or incomplete skill; keep it and use a new --skills-dir")
+
+
+def install(dest,files,check=False):
+    expected = manifest(files)
+    if check or os.path.lexists(dest):
+        matches(dest,expected)
+        return "verified"
+    require(dest.name==NAME and dest.parent.resolve()==dest.parent.absolute(),"invalid or redirected skills root")
+    dest.mkdir(parents=True)
+    for k,data in files.items():
+        target = dest/k
+        target.parent.mkdir(parents=True,exist_ok=True)
+        with target.open("xb") as stream:
+            stream.write(data)
+    write(dest/"installed.json",expected)
+    matches(dest,expected)
+    return "installed"
+
+
+def prepare(options):
+    events = {}
+    for key in RESOURCES:
+        if options.fetch:
+            print("按固定散列准备可选依赖:",RESOURCES[key][0],file=sys.stderr)
+        try:
+            resource(key,options.fetch,options.resources)
+            events[key] = "verified"
+        except (ValueError,OSError) as exc:
+            events[key] = "NOT_RUN: "+str(exc).removeprefix("NOT_RUN: ")
+    if options.with_node and not node():
+        print("仅在用户缓存准备官方 Node 26.13.1，不更换系统运行时。",file=sys.stderr)
+        try:
+            events["private_node"] = "verified" if portable(True) else "UNSUPPORTED"
+        except (ValueError,OSError,zipfile.BadZipFile) as exc:
+            events["private_node"] = "NOT_RUN: "+str(exc)
+    return events
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    dest = cli.add_mutually_exclusive_group()
+    dest.add_argument("--host",choices=hosts(),action="append",help="target client (repeatable); default: detected")
+    dest.add_argument("--skills-dir",type=Path,help="alternate skills parent, not a project directory")
+    deps = cli.add_mutually_exclusive_group()
+    deps.add_argument("--offline",action="store_true",help="default; no downloads")
+    deps.add_argument("--fetch",action="store_true",help="download missing pinned project builder and loopback transport")
+    deps.add_argument("--resources",type=Path,help="offline source directory for verified archives")
+    cli.add_argument("--with-node",action="store_true",help="with --fetch only: download missing private Node runtime")
+    cli.add_argument("--check",action="store_true",help="verify an existing installation without installing")
+    a = cli.parse_args()
+    if sys.version_info<(3,10) or (a.with_node and not a.fetch) or (a.check and (a.fetch or a.resources)):
+        cli.error("Python >=3.10; --with-node needs --fetch; --check is offline")
+    paths = destinations(a.host,a.skills_dir)
+    files = payload()
+    # Reject conflicts on all clients before the first write or network request.
+    for p in paths.values():
+        if a.check or os.path.lexists(p):
+            matches(p,manifest(files))
+        else:
+            require(p.parent.resolve()==p.parent.absolute(),"redirected target: "+str(p))
+    dependencies = {} if a.check else prepare(a)
+    installed = {}
+    for key,p in paths.items():
+        state = install(p,files,a.check)
+        tested = subprocess.run([sys.executable,"-E","-s","-B","-X","utf8",p/"buddy.py","selfcheck"],
+                                cwd=p,timeout=45,capture_output=True)
+        require(not tested.returncode and json.loads(tested.stdout)["fixtures"]=="PASS","selfcheck failed: "+str(p))
+        installed[key] = dict(state=state,path=str(p),selfcheck="PASS",installed_sha256=read(p/"installed.json")["sha256"])
+    info = doctor()
+    print(json.dumps(dict(status="HOLD",version=VERSION,clients=installed,dependencies=dependencies,
+                          manifest_sha256=manifest(files)["sha256"],connector=str(next(iter(paths.values()))/EXTENSION),
+                          editable_ready=info["editable_ready"],eda="NOT_RUN",inference="NOT_RUN",
+                          next="重新加载技能；未导入扩展，未修改任何 EDA 工程。" if info["editable_ready"]
+                               else "只能做需求与计划；检查 Node 26+ 和构建器。"),
+                     ensure_ascii=False,indent=2))
+
+
+if __name__=="__main__":
+    sys.stdout.reconfigure(encoding="utf8")
+    try:
+        main()
+    except (OSError,ValueError,KeyError,subprocess.SubprocessError,zipfile.BadZipFile) as exc:
+        sys.exit("HOLD: "+str(exc))

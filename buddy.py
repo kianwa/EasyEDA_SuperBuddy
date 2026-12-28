@@ -30,7 +30,8 @@ def simulate(dest,editable):
         require(report["state"]==c["state"] and report.get("selected")==c["selected"],"unexpected result: "+key)
         outputs[key] = dict(state=report["state"],selected=report.get("selected"),
                             editable=report["editable"],receipt_sha256=info["receipt_sha256"])
-    return dict(status="HOLD",inference="NOT_RUN",source="synthetic fixture replay",cases=outputs)
+    return dict(status="HOLD",inference="NOT_RUN",source="synthetic fixture replay",cases=outputs,
+                read_first="每个子目录先看 preview/summary.svg 和 REVIEW_HOLD.md")
 
 
 def selfcheck():
@@ -63,7 +64,7 @@ def parser():
         p.add_argument("--model",type=Path,action="append",help="本地 GGUF 绝对路径")
         p.add_argument("--runner",type=Path,help="已审核的 llama-completion 绝对路径")
         p.add_argument("--augment",type=Path,help="仅取第一条合规的合成样本做上下文增强")
-    bench = choices.add_parser("demo",help="五例确定性回放；不冒充模型验证")
+    bench = choices.add_parser("demo",help="六例确定性回放；不冒充模型验证")
     for p in (bench,plan,matrix):
         p.add_argument("--plan-only",action="store_true",help="缺构建器时显式只交设计声明与接口草案")
         p.add_argument("--out",type=Path,required=True,help="新目录，父目录须存在")
@@ -148,7 +149,7 @@ def execute(a):
     result = run(a.text,proposal,a.out,profile=a.profile,editable=editable,
                  baseline=a.baseline,receipt=a.receipt,trace=trace)
     verify(a.out,result["receipt_sha256"])
-    return result
+    return dict(result,read_first=["preview/summary.svg","REVIEW_HOLD.md"])
 
 
 def main():

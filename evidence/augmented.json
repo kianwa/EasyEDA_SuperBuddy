@@ -1,7 +1,7 @@
 {
-  "version": "0.1.0",
+  "version": "1.0.0",
   "protocol": "superbuddy/1",
-  "suite_sha256": "845b82159fd6b1761e0606d7d367bdf8c6f43891e6913003b01f35499343fa11",
+  "suite_sha256": "447eb23c34d66bd3ee824a4b83e60948222f82404ac713f2228a9e513d05fadd",
   "models": [
     {
       "identity": {
@@ -53,11 +53,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "9d22dcb01bf2fb668e71bb4b70f6bb4eb74125e35afe2fda79ebeb01b8de4379",
+          "receipt_sha256": "da91b34ac7e4b236cee9696e802a697d340d01e26a7cc928b853680cce010c69",
           "state": "candidate",
           "selected": "medium",
           "editable": true,
-          "project_sha256": "f4ea6c1b97f9b010c22c837279f4818c378aa0ce2a423d779af340534d4d9dd6",
+          "project_sha256": "6ec8451687b9239f2e8693cffc896d470542431b17b7f0dddeb5159cfadf7bc9",
           "semantic": {
             "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
             "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
@@ -105,7 +105,7 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "c3498c45415237fee0efda117b3f07c09c6a399dd14f79fc4abd6cc69051dd81",
+          "receipt_sha256": "4cf084281dd03e5f8bfe7a163b4af073901063dc5415e55c73869a84474c8181",
           "state": "rejected",
           "selected": null,
           "editable": false,
@@ -141,7 +141,7 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "db4b1ed50c5df4f4b48f1a8696cd453b3860b01f8962260981041b3cff8833b6",
+          "receipt_sha256": "3aaf7a72f32e4772aa94348777c6b9693033685f3b17a570cc13233929f5c2d3",
           "state": "clarify",
           "selected": null,
           "editable": false,
@@ -189,11 +189,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "ac44849a9d2479a8c661d7e5a65b19dba2afd5a3b13f405684748dfcea3e259d",
+          "receipt_sha256": "5466ebfa007e9e2f30a9a50beaf444a0e6d30ec7d2655b1e97241b0f418ba50a",
           "state": "candidate",
           "selected": "wide",
           "editable": true,
-          "project_sha256": "9ecdf1123e513ec3efa465be95fbdd705630bb995f7826f25843531a4fcdc048",
+          "project_sha256": "4e1ff1750c710943e8d13be18231e52aed40ae5afd716e46ac33a9ea906c910d",
           "semantic": {
             "design.json": "24dd4dfee76b357bed1ed77cf087962649bee09357efe72e1b53ea4b702ffee2",
             "power.json": "868bed1ebeca2fb88e081780e5d4f76e0a5f074755b3c3467f5068af483f2406",
@@ -241,16 +241,50 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "b957da435b03503eec2c3f9f85e38684b84c0be54ca4fdf33f92726396796b14",
+          "receipt_sha256": "512ce2c7a0c8fcd5582266c43ed736e77ea361f5af4f31d5f09427c0c9c49e46",
           "state": "candidate",
           "selected": "medium",
           "editable": true,
-          "project_sha256": "f4724fd2a6b4d251067a36df60dbee3fcf4024403c1c12ddd749380edd159c64",
+          "project_sha256": "21fd658c18d281684357ac05761753863c10a1dd0a47212e0189447e6eeabc86",
           "semantic": {
             "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
             "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
             "pins": "86524cf05b2b40e5c22b3d23bb72bc1b9cf0d54e911657d39a910446e9328c2f"
           }
+        },
+        "scope": {
+          "first_proposal": false,
+          "final_proposal": false,
+          "investigation": true,
+          "workflow": true,
+          "status": "HOLD",
+          "trace": {
+            "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+            "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+            "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+            "context": 2048,
+            "threads": 6,
+            "calls": [
+              {
+                "prompt_sha256": "844d10b6b7ee874eb45b09ab0caab530003555bbcfa71469166a9d4dac047f14",
+                "raw": "{\"voltage_V\":24,\"continuous_A\":10,\"peak_A\":null,\"drop_mV\":null,\"tool\":\"compare\"}",
+                "prompt_tokens": 268
+              }
+            ]
+          },
+          "proposal": {
+            "voltage_V": 24,
+            "continuous_A": 10,
+            "peak_A": null,
+            "drop_mV": null,
+            "tool": "compare"
+          },
+          "receipt_sha256": "7d4bc969f759f1d302edced7f102e1f7c870ff0eb6661ac7692755cfe69a0b24",
+          "state": "scope",
+          "selected": null,
+          "editable": false,
+          "project_sha256": null,
+          "semantic": {}
         }
       },
       "passed": 5,
@@ -306,11 +340,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "a99d3cc422b5d8d4d3c9724a30130ebad0c15f37a9615dcc620bbad64ccd8970",
+          "receipt_sha256": "3d34e0e039a3437598e30d326a6b9d6ce9ab9e4e2abc04917f252469ce9a3736",
           "state": "candidate",
           "selected": "medium",
           "editable": true,
-          "project_sha256": "c9ef3d9f76adbf29447e6e2933f9431e1fdb7b14f304f12ca23bba435fba7d53",
+          "project_sha256": "def9ed223f4eec39df7244af1403edb649713de05c224e350729e84c1ef76a06",
           "semantic": {
             "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
             "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
@@ -366,7 +400,7 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "1890f5def6bce1174a42fb156332643ab8d51ec5b8944542d874e4ebce6cf909",
+          "receipt_sha256": "e49a2c75a64df98ba58c6b55d0696d17953321aa9fd1e22120e43632f9257f59",
           "state": "rejected",
           "selected": null,
           "editable": false,
@@ -402,7 +436,7 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "c4f4166a38a0fed2d8b415c47c476f7b3736c166d0b63fb1b81d4fc28301ba0e",
+          "receipt_sha256": "0e4bdb086f386313a6782b7e1a05d231f41c254917576520d63fdc7b495ec7ce",
           "state": "clarify",
           "selected": null,
           "editable": false,
@@ -450,11 +484,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "091b1e98ebaca05c60f1722e28cf70f15fdf4794e8441be275fc353eabc44281",
+          "receipt_sha256": "683e12f2f6fa17834e46ecdabb5a4d7c800542c93ff658899c0a1074526c144b",
           "state": "candidate",
           "selected": "wide",
           "editable": true,
-          "project_sha256": "f935f1d7039e998eeaaf8c2d6819f75566e2ee445908c4f4e1e8f8d12b9f02da",
+          "project_sha256": "72836218ef99fc9f203f4174b34950cd297ea81ae02f429336b89a30e7150c40",
           "semantic": {
             "design.json": "24dd4dfee76b357bed1ed77cf087962649bee09357efe72e1b53ea4b702ffee2",
             "power.json": "868bed1ebeca2fb88e081780e5d4f76e0a5f074755b3c3467f5068af483f2406",
@@ -502,16 +536,50 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "2676f136cb3d9615175db5010477d46cfab9723bcf1505be9fd9d145566ed2cd",
+          "receipt_sha256": "378c4c35b2f2de30a15c75a40ebb6c8e5579efc21679964d5e93a4da6333e1fa",
           "state": "candidate",
           "selected": "medium",
           "editable": true,
-          "project_sha256": "04f2ff8947caf4b2b3f12c85beeb788a8eec42407cffbe86b7adc5730eae64ce",
+          "project_sha256": "1a131af4f3afa14696b637fdacdba54ece3dc1d53e8e11a748c465108d381bfd",
           "semantic": {
             "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
             "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
             "pins": "86524cf05b2b40e5c22b3d23bb72bc1b9cf0d54e911657d39a910446e9328c2f"
           }
+        },
+        "scope": {
+          "first_proposal": false,
+          "final_proposal": false,
+          "investigation": true,
+          "workflow": true,
+          "status": "HOLD",
+          "trace": {
+            "model": "smollm2-360m-instruct-q8_0.gguf",
+            "gguf_sha256": "48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201",
+            "runner_sha256": "027a08583530b4b7b9a051c23e69e4ce990ea3615408b620ebe3c459959532f0",
+            "context": 2048,
+            "threads": 6,
+            "calls": [
+              {
+                "prompt_sha256": "844d10b6b7ee874eb45b09ab0caab530003555bbcfa71469166a9d4dac047f14",
+                "raw": "{\"voltage_V\":24,\"continuous_A\":1,\"peak_A\":null,\"drop_mV\":80,\"tool\":\"compare\"}",
+                "prompt_tokens": 312
+              }
+            ]
+          },
+          "proposal": {
+            "voltage_V": 24,
+            "continuous_A": 1,
+            "peak_A": null,
+            "drop_mV": 80,
+            "tool": "compare"
+          },
+          "receipt_sha256": "f7217c2ce11f05b2c511ddb08f67e5cfca185c5ba5daa4c813f08bb5bbcb7219",
+          "state": "scope",
+          "selected": null,
+          "editable": false,
+          "project_sha256": null,
+          "semantic": {}
         }
       },
       "passed": 5,
@@ -519,7 +587,12 @@
     }
   ],
   "additional_context_sha256": "d85b14bcd24889b846d2c80072578b2fa4a49ba2dd0389c9727f5d003a496227",
-  "conflicts": {},
+  "conflicts": {
+    "scope": [
+      "continuous_A",
+      "drop_mV"
+    ]
+  },
   "scope": "local inference and offline files",
   "product_release": "HOLD"
 }

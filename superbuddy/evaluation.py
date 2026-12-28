@@ -20,7 +20,7 @@ def suite_id():
 
 
 def fixture(case):
-    return dict(tool="compare",**dict(zip(FIELDS,case["values"],strict=True)))
+    return dict(tool=case.get("tool","compare"),**dict(zip(FIELDS,case["values"],strict=True)))
 
 
 def training(records):

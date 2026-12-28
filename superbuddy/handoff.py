@@ -18,7 +18,7 @@ STAGES = [
 
 def workflow(report):
     state = report["state"]
-    stage = "requirements" if state=="clarify" else "architecture" if state=="rejected" else "parts"
+    stage = "requirements" if state in ("clarify","scope") else "architecture" if state=="rejected" else "parts"
     evidence = {"requirements":["request.json"]}
     if report.get("options"):
         evidence["architecture"] = ["power.json","profile.json"]

@@ -4,9 +4,11 @@ import tempfile
 
 from . import PROTOCOL, VERSION
 from .common import ROOT, canonical, digest, inventory, publish, read, require, write
+from .explain import FIRST, review
 from .firmware import contract, export
 from .handoff import workflow
 from .intent import brief, guard
+from .picture import previews
 from .power import compare, geometry
 from .project import bom, emit, inspect, terminals
 
@@ -27,10 +29,17 @@ def freeze(text,proposal,data):
 def verdict(text, proposal, result):
     issues = guard(text,proposal)
     if issues:
-        return "clarify",issues
+        # A board type or action this release never builds is not a question the user can answer.
+        return ("scope" if set(issues)&set(FIRST) else "clarify"),issues
     if result["selected"] is None:
         return "rejected",sorted(set(k for c in result["candidates"] for k in c["findings"]))
     return "candidate",list(CHECKS)
+
+
+def documents(text,proposal,report,power,design,profile,eco):
+    """Everything a person reads first. Regenerated on verify, so a picture cannot outlive its data."""
+    return {"REVIEW_HOLD.md":review(text,proposal,report,power,eco),
+            **previews(text,proposal,report,power,design,profile)}
 
 
 def verify(root,receipt):
@@ -49,6 +58,7 @@ def verify(root,receipt):
     require(read(root/"workflow.json")==workflow(r["report"]),"stale work order")
     if power:
         require(read(root/"power.json")==power and r["report"]["selected"]==power["selected"],"changed electrical results")
+    design = None
     if state=="candidate":
         design = geometry(select(power),profile)
         require(read(root/"design.json")==design,"changed design")
@@ -68,6 +78,9 @@ def verify(root,receipt):
     else:
         require(not any((root/k).exists() for k in ("design.json","candidate","firmware","BOM_HOLD.csv")),
                 "blocked request contains artifacts")
+    eco = read(root/"eco.json") if (root/"eco.json").is_file() else None
+    for name,body in documents(text,proposal,r["report"],power,design,profile,eco).items():
+        require(r["files"].get(name)==digest(body.encode()),"report or picture differs from its data: "+name)
     return r["report"]
 
 
@@ -96,6 +109,7 @@ def run(text,proposal,dest,*,profile=None,editable=True,baseline=None,receipt=No
             write(root/"power.json",power)
             report.update(selected=power["selected"],options=[dict(id=c["option"],drop_mV=round(c["drop_mV"],2),
                           blockers=c["findings"]) for c in power["candidates"]])
+        design = eco = None
         if state=="candidate":
             design = geometry(select(power),data)
             write(root/"design.json",design)
@@ -105,13 +119,6 @@ def run(text,proposal,dest,*,profile=None,editable=True,baseline=None,receipt=No
             raw = checks.get("raw",dict(pins=terminals(design),project_sha256=None))
             report.update(editable=editable,project_sha256=raw["project_sha256"])
             export(root,contract(data,raw["pins"],revision,raw["project_sha256"]))
-            with (root/"REVIEW_HOLD.md").open("x",encoding="utf8",newline="\n") as f:
-                f.write("# HOLD / 工程复核，不可送厂\n\n" + ("未生成实际工程，仅声明。\n" if not editable else
-                        "已核离线端子与直线/孔记录。上游 D006：没有参考地铺铜；1/15/16/2 是逻辑层，不是物理叠层。\n") +
-                        "1. 核真实线束、端子、孔铜、电源与独立关断。确认人工位置、参考面、供回铜及机械间隙。\n"
-                        "2. 原生图面、逐脚、重铺、保存重载、ERC 和 DRC 分项回读。变更后重算并冻结新版。\n"
-                        "3. 核同版 Gerber、钻孔、阻焊、钢网、BOM 与坐标。嘉立创 PCB 与 SMT DFM 分开留证。\n"
-                        "4. 由合格人员评审保护和限能台架，先做无源检查与首件测量；不得自动驱动负载。\n")
         if previous:
             old = read(baseline/"request.json")["proposal"]
             delta = {k:[old[k],v] for k,v in proposal.items() if v!=old[k]}
@@ -121,9 +128,14 @@ def run(text,proposal,dest,*,profile=None,editable=True,baseline=None,receipt=No
                         before["pcb"]["place"]==design["pcb"]["place"],"protected geometry or topology changed")
                 if editable and previous["editable"]:
                     require(read(baseline/"checks.json")["raw"]["uid"]==raw["uid"],"changed UID")
-            write(root/"eco.json",dict(prior_receipt=receipt,goals=delta,old_option=previous["selected"],
-                  new_option=report.get("selected"),recheck=CHECKS+["firmware_binding","DC_NETWORK"]))
+            eco = dict(prior_receipt=receipt,goals=delta,old_option=previous["selected"],
+                       new_option=report.get("selected"),recheck=CHECKS+["firmware_binding","DC_NETWORK"])
+            write(root/"eco.json",eco)
             require(verify(baseline,receipt)==previous,"baseline changed during ECO")
         write(root/"workflow.json",workflow(report))
+        for name,body in documents(text,proposal,report,power,design,data,eco).items():
+            (root/name).parent.mkdir(exist_ok=True)
+            with (root/name).open("xb") as out:
+                out.write(body.encode())
         return report
     return publish(dest,build)

@@ -23,7 +23,7 @@ FILES = (
     "connector/extension.json", "connector/index.js", "connector/logo.png",
     "docs/README.md", "docs/quick-start.md", "docs/showcase.md", "docs/FEATURES.md",
     "docs/acceptance.md", "docs/workflow.md", "docs/models.md", "docs/submission.md", "docs/sources.md",
-    "docs/assets/logo.png",
+    "docs/assets/logo.svg", "docs/assets/logo.png", "docs/assets/store-banner.jpg",
     "docs/assets/badges/version.svg", "docs/assets/badges/license.svg", "docs/assets/badges/python.svg",
     "docs/assets/badges/easyeda.svg", "docs/assets/badges/track.svg",
     "docs/assets/cases/normal-summary.svg", "docs/assets/cases/overload-summary.svg", "docs/assets/cases/missing-summary.svg",
@@ -39,10 +39,9 @@ FILES = (
     "tests/connector.cjs", "tests/test_design.py", "tests/test_flow.py", "tests/test_models.py",
     "tests/test_runtime.py", "tests/test_deploy.py", "tests/test_product.py",
 )
-# Kept in the repository only: maintainer tooling and promotional bitmaps the skill never reads.
+# Maintainer tools and the GitHub social preview are not runtime inputs.
 REPO_ONLY = (".gitattributes", ".gitignore", "AGENTS.md", "scripts/brand.py",
-             "docs/assets/social-preview.png", "docs/assets/store-banner.jpg",
-             "docs/assets/logo-master.png")
+             "docs/assets/social-preview.png")
 
 
 def hosts():

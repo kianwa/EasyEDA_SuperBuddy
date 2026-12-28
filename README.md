@@ -1,14 +1,10 @@
-<p align="center">
-  <img src="docs/assets/logo.png" width="112" alt="EasyEDA_SuperBuddy 的水豚吉祥物" />
-</p>
+<h1 align="center">
+  <img src="docs/assets/store-banner.jpg" width="100%" alt="EasyEDA_SuperBuddy · 嘉立创 EDA 专业版 AI Agent Skill · 从一句话到四线风扇转接板" />
+</h1>
 
-<h1 align="center">EasyEDA_SuperBuddy</h1>
+**EasyEDA_SuperBuddy** 是给第一次设计电路板的人用的 Agent Skill。把风扇的供电、持续电流、启动峰值和压降预算告诉 Devin、Claude Code 或 Codex，它会比较三种铜宽和过孔方案，解释为什么能选、为什么不能选，再交付可编辑候选工程和固件接口表。
 
-<p align="center">
-  <b>一句话需求 → 一块讲得清“能不能打”的大电流板候选。</b><br/>
-  让 Devin、Claude Code、Codex 等 AI Agent 替不懂电路的人问清电流、算清供电和回流，<br/>
-  生成嘉立创 EDA 专业版工程和固件约束。证据不够时，它会明确拒绝。
-</p>
+> **先看适用范围**：本版只自动生成外接控制器的四层四线风扇直通转接板。缺数据先问，超限不出工程。所有候选均为 `HOLD`（待复核），不能直接打板或带载。
 
 <p align="center">
   <a href="CHANGELOG.md"><img src="docs/assets/badges/version.svg" alt="版本 v1.0.0" /></a>
@@ -248,13 +244,13 @@ firmware/
 
 - 欢迎提交可公开的反例：一句原话、期望结果、实际结果和复现命令。
 - 请不要提交客户图纸、账户配置、密钥、设备日志或未获授权的手册。
-- 开发与测试：`python -B -m unittest discover -s tests`，`node tests/connector.cjs`。约定见 [AGENTS.md](AGENTS.md) 和 [Skill 入口](SKILL.md)。
+- 开发与测试：`python -B -X utf8 -m unittest discover -s tests`，`node tests/connector.cjs`。约定见源码仓库的 `AGENTS.md` 和 [Skill 入口](SKILL.md)。
 - 参赛说明与录屏脚本见 [docs/submission.md](docs/submission.md)，目标验收表见 [docs/acceptance.md](docs/acceptance.md)。
 
 本项目不是嘉立创官方产品。感谢嘉立创 EDA 专业版开放扩展接口，也感谢
 [easyeda-agent](https://github.com/zhoushoujianwork/easyeda-agent)、
 [easyeda-eprj3-skill](https://github.com/easyeda/easyeda-eprj3-skill) 和
-[pro-api-sdk](https://github.com/easyeda/pro-api-sdk) 提供的基础与参考。
+[easyeda-api-sdk](https://github.com/easyeda/easyeda-api-sdk) 提供的基础与参考。
 
 ## 许可证
 

@@ -1,89 +1,39 @@
 #!/usr/bin/env python3
-"""Maintainer tool: rebuild the mascot logo, badges and promotional images. Needs Pillow and Noto Sans SC.
-
-The mascot is an original capybara drawn for this project: caramel fur, a lightning-bolt tuft for high
-current and a check badge for evidence. It is not derived from any existing character. If
-docs/assets/logo-master.png exists it is used as the logo; otherwise the capybara is drawn from the shape list.
-Run from anywhere: python -B scripts/brand.py [--font /path/to/NotoSansSC-VF.ttf]
-"""
+"""Render brand assets locally with Pillow, Noto Sans SC and Chromium. Maintainers only."""
 import argparse
-import math
 from pathlib import Path
+import shutil
+import subprocess
 import sys
+import tempfile
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
 from superbuddy import VERSION  # noqa: E402
 
-NAVY, NIGHT, EDGE, COPPER, TEAL, SPARK = "#17335F","#0B1A33","#2C4C80","#FF9F1C","#19C39A","#FFD23F"
-FUR, SHADE, MUZZLE, NOSE, INK, BLUSH, WHITE = "#C8894A","#9C6532","#EFC690","#5A381F","#2A190E","#E79A7C","#FFFFFF"
-TILE = 112
-
-
-def arc(cx,cy,rx,ry,start,end,steps=12):
-    return [(round(cx+rx*math.cos(math.radians(start+(end-start)*i/steps)),1),
-             round(cy+ry*math.sin(math.radians(start+(end-start)*i/steps)),1)) for i in range(steps+1)]
-
-
-BOLT = ((286,34),(226,118),(262,118),(244,178),(308,94),(270,94))
-# Geometry on a 512 grid, back to front: (kind, colour, data[, width]).
-LOGO = (
-    [("stroke",EDGE,pts,7) for pts in (((34,150),(84,150),(112,122)),((478,214),(440,214),(418,192)),((56,456),(118,456)))] +
-    [("oval",EDGE,(x,y,12,12)) for x,y in ((34,150),(478,214),(56,456))] +
-    [("oval",NIGHT,(x,y,5,5)) for x,y in ((34,150),(478,214),(56,456))] +
-    [("oval",FUR,(cx,158,32,28)) for cx in (138,374)] + [("oval",SHADE,(cx,160,16,14)) for cx in (138,374)] +
-    [("round",FUR,(104,140,408,456,118)),("round",MUZZLE,(124,292,388,446,78))] +
-    [("oval",NOSE,(x,328,10,7)) for x in (228,284)] +
-    [("stroke",INK,((256,344),(256,362)),8),
-     ("stroke",INK,arc(240,362,16,13,170,0)+arc(272,362,16,13,180,10)[1:],8)] +
-    [("stroke",INK,pts,13) for pts in (((150,246),(190,246)),((322,246),(362,246)))] +
-    [("oval",BLUSH,(x,296,26,14)) for x in (140,372)] +
-    [("stroke",NIGHT,BOLT+BOLT[:2],12),("shape",SPARK,BOLT),
-     ("oval",NIGHT,(402,408,64,64)),("oval",TEAL,(402,408,53,53)),("stroke",WHITE,((376,408),(395,427),(430,389)),16)])
+ASSETS = ROOT/"docs/assets"
+BROWSERS = ("chromium", "chromium-browser", "google-chrome", "msedge",
+            "C:/Program Files/Google/Chrome/Application/chrome.exe",
+            "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 FONTS = ("C:/Windows/Fonts/NotoSansSC-VF.ttf","/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
          "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc","/Library/Fonts/NotoSansSC-VF.ttf")
 
 
-MASTER = ROOT/"docs/assets/logo-master.png"
-
-
-def logo_image(size,scale=4):
-    from PIL import Image, ImageDraw
-    if MASTER.is_file():
-        # A supplied square master replaces the drawn fallback. Only the corners are rounded here.
-        art = Image.open(MASTER).convert("RGBA")
-        edge = min(art.size)
-        left,top = (art.width-edge)//2,(art.height-edge)//2
-        art = art.crop((left,top,left+edge,top+edge)).resize((size*scale,size*scale),Image.LANCZOS)
-        mask = Image.new("L",art.size,0)
-        ImageDraw.Draw(mask).rounded_rectangle((0,0,art.width-1,art.height-1),radius=TILE*size*scale/512,fill=255)
-        art.putalpha(mask)
-        return art.resize((size,size),Image.LANCZOS)
-    k = size*scale/512
-    big = size*scale
-    ramp = Image.new("RGB",(1,big))
-    a,b = (tuple(int(c[i:i+2],16) for i in (1,3,5)) for c in (NAVY,NIGHT))
-    ramp.putdata([tuple(round(a[j]+(b[j]-a[j])*y/(big-1)) for j in range(3)) for y in range(big)])
-    mask = Image.new("L",(big,big),0)
-    ImageDraw.Draw(mask).rounded_rectangle((0,0,big-1,big-1),radius=TILE*k,fill=255)
-    art = Image.new("RGBA",(big,big),(0,0,0,0))
-    art.paste(ramp.resize((big,big)),(0,0),mask)
-    pen = ImageDraw.Draw(art)
-    pen.rounded_rectangle((2*k,2*k,big-1-2*k,big-1-2*k),radius=(TILE-2)*k,outline=EDGE,width=round(6*k))
-    for kind,colour,data,*extra in LOGO:
-        if kind=="round":
-            pen.rounded_rectangle(tuple(v*k for v in data[:4]),radius=data[4]*k,fill=colour)
-        elif kind=="oval":
-            cx,cy,rx,ry = (v*k for v in data)
-            pen.ellipse((cx-rx,cy-ry,cx+rx,cy+ry),fill=colour)
-        elif kind=="stroke":
-            w = extra[0]*k
-            pen.line([(x*k,y*k) for x,y in data],fill=colour,width=round(w),joint="curve")
-            for x,y in data:
-                pen.ellipse((x*k-w/2,y*k-w/2,x*k+w/2,y*k+w/2),fill=colour)
-        else:
-            pen.polygon([(x*k,y*k) for x,y in data],fill=colour)
-    return art.resize((size,size),Image.LANCZOS)
+def logo_image(browser):
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp)/"mark.png"
+        subprocess.run([browser, "--headless=new", "--no-first-run", "--disable-background-networking",
+                        "--hide-scrollbars", "--disable-gpu", "--default-background-color=00000000",
+                        "--force-device-scale-factor=2", "--window-size=1024,1024",
+                        f"--user-data-dir={tmp}", f"--screenshot={out}", (ASSETS/"logo.svg").as_uri()],
+                       check=True, timeout=60, capture_output=True)
+        with Image.open(out) as art:
+            if art.size != (2048,2048) or art.mode != "RGBA" or art.getextrema()[3] != (0,255):
+                sys.exit("Unexpected raster or missing transparency; check the browser and SVG.")
+            return art.copy()
 
 
 def badge(name,value,colour):
@@ -97,73 +47,78 @@ def badge(name,value,colour):
             f'<text x="{a+b/2}" y="15.5" font-weight="600">{value}</text></g></svg>\n')
 
 
-def poster(width,height,font_path):
-    """Wide promotional card: logo, product name, promise and what it covers."""
-    from PIL import Image, ImageDraw, ImageFont
+def poster(art,height,font_path):
+    """Compose at twice the final size; keep the wordmark and copy independent of the icon."""
     def face(size,weight):
-        font = ImageFont.truetype(font_path,size)
+        font = ImageFont.truetype(font_path,2*size)
         try:
             font.set_variation_by_axes([weight])
         except (OSError,AttributeError):
             pass
         return font
-    rgb = lambda c: tuple(int(c[i:i+2],16) for i in (1,3,5))
-    a,b = rgb(NAVY),rgb(NIGHT)
-    card = Image.new("RGB",(width,height))
-    card.putdata([tuple(round(a[j]+(b[j]-a[j])*y/(height-1)) for j in range(3)) for y in range(height) for _ in range(width)])
-    pen = ImageDraw.Draw(card)
-    # Quiet board texture: 45-degree routes ending in vias, kept behind the text.
-    for x,y,run in ((width-470,height-52,300),(width-250,58,150),(40,height-46,210)):
-        route = [(x,y),(x+run,y),(x+run+46,y-46),(x+run+46+run//2,y-46)]
-        pen.line(route,fill=EDGE,width=7,joint="curve")
-        for cx,cy in (route[0],route[-1]):
-            pen.ellipse((cx-13,cy-13,cx+13,cy+13),fill=EDGE)
-            pen.ellipse((cx-5,cy-5,cx+5,cy+5),fill=rgb(NIGHT))
-    side = round(height*0.44)
-    mark = logo_image(side)
-    card.paste(mark,(72,(height-side)//2),mark)
-    x = 72+side+52
-    room = width-x-64
-    def fit(text,size,weight,limit=room):
-        while pen.textlength(text,font=face(size,weight))>limit:
-            size -= 1
-        return face(size,weight)
-    words = ("AI Agent Skill","嘉立创 EDA 专业版","大电流多层","固件交接")
-    size = round(height*0.043)
-    while sum(pen.textlength(w,font=face(size,600))+36 for w in words)+16*(len(words)-1)>room:
-        size -= 1
-    rows = [("EasyEDA_SuperBuddy",fit("EasyEDA_SuperBuddy",round(height*0.118),800),"#FFFFFF",0.035),
-            ("一句话需求 → 讲得清“能不能打”的板子候选",fit("一句话需求 → 讲得清“能不能打”的板子候选",round(height*0.066),600),"#DCE7FA",0.03),
-            ("问清电流 · 算清供回路 · 出可编辑工程 · 交固件约束 · 证据不够就拒绝",
-             fit("问清电流 · 算清供回路 · 出可编辑工程 · 交固件约束 · 证据不够就拒绝",round(height*0.041),400),"#A9BCDD",0.055)]
-    pill = round(size*1.9)
-    y = (height-sum(f.size*1.25+height*gap for _,f,_,gap in rows)-pill)/2
-    for text,font,colour,gap in rows:
-        pen.text((x,y),text,font=font,fill=colour)
-        y += font.size*1.25+height*gap
-    cx = x
-    for word in words:
-        font = face(size,600)
-        w = pen.textlength(word,font=font)
-        pen.rounded_rectangle((cx,y,cx+w+36,y+pill),radius=pill//2,outline=COPPER,width=3)
-        pen.text((cx+18,y+pill/2),word,font=font,fill="#FFE2B8",anchor="lm")
-        cx += w+52
-    pen.text((width-60,height-44),f"v{VERSION} · MIT",font=face(round(height*0.036),500),fill="#8FA5CC",anchor="rm")
-    return card
+
+    glow = Image.new("L",(320,height//4))
+    glow.putdata([round(255*max(0,1-((x-264)/190)**2-((y-64)/149)**2)**2)
+                  for y in range(glow.height) for x in range(glow.width)])
+    card = Image.composite(Image.new("RGB",glow.size,"#086361"),Image.new("RGB",glow.size,"#0b1d30"),glow)
+    card = card.resize((2560,2*height),Image.Resampling.BICUBIC)
+    pen = ImageDraw.Draw(card,"RGBA")
+
+    def route(points,colour):
+        pen.line([(x*2,y*2) for x,y in points],fill=colour,width=7,joint="curve")
+        x,y = points[-1]
+        pen.ellipse((x*2-14,y*2-14,x*2+14,y*2+14),fill="#103744",outline=colour,width=7)
+
+    for x in range(788,1280,30):
+        for y in range(12,height,30):
+            pen.ellipse((2*x-2,2*y-2,2*x+2,2*y+2),fill="#a3fff83f")
+    for i in range(3):
+        y = 44+24*i
+        route([(520+42*i,-4),(592+21*i,68-21*i),(732+16*i,68-21*i),(782+16*i,118-21*i)],
+              "#28546a" if i==0 else "#194357")
+        route([(1284,50+i*30),(1180+i*24,50+i*30),(1140+i*24,90+i*30)],"#288788")
+        route([(1284,height-y),(1160-13*i,height-y),(1110-13*i,height-y-50)],"#277078")
+    route([(-4,height-51),(272,height-51),(308,height-15)],"#194158")
+    route([(-4,height-81),(170,height-81)],"#276070")
+    route([(572,height+5),(674,height-97),(794,height-97),(870,height-173)],"#277078")
+    route([(614,height+5),(689,height-70),(818,height-70),(885,height-137)],"#2c8883")
+
+    mark = art.resize((860,860),Image.Resampling.LANCZOS)
+    shadow = mark.getchannel("A").filter(ImageFilter.GaussianBlur(24)).point(lambda a:a//2)
+    card.paste("#041222",(1614,height-390,2474,height+470),shadow)
+    card.paste(mark,(1614,height-421),mark)
+    y = height//2
+    route([(74,y-145),(95,y-145),(110,y-160),(129,y-160)],"#58efda")
+    pen.text((308,height-309),"AI AGENT SKILL   /   嘉立创 EDA 专业版",fill="#72f5df",font=face(22,700),anchor="lm")
+    x = 138
+    wordmark = face(63,900)
+    for word,colour in (("EasyEDA","#f8fcff"),("_","#51efd7"),("SuperBuddy","#ffda32")):
+        pen.text((x,height-60),word,fill=colour,font=wordmark,anchor="ls")
+        x += pen.textlength(word,font=wordmark)
+    pen.text((146,height+119),"从一句话到四线风扇转接板",font=face(40,700),fill="#f8fcff",anchor="ls")
+    pen.text((148,height+252),"核算供电与回流    /    生成候选工程    /    交接固件约束",
+             font=face(24,500),fill="#bbd4df",anchor="ls")
+    return card.resize((1280,height),Image.Resampling.LANCZOS)
 
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--font",type=Path,help="Noto Sans SC (or another OFL CJK font) for the two bitmap posters")
-    font = cli.parse_args().font or next((Path(f) for f in FONTS if Path(f).is_file()),None)
+    cli.add_argument("--browser",type=Path,help="Path to a local Chromium, Chrome or Edge binary")
+    args = cli.parse_args()
+    font = args.font or next((Path(f) for f in FONTS if Path(f).is_file()),None)
     if not font or not font.is_file():
         sys.exit("HOLD: no CJK font found; pass --font")
-    assets = ROOT/"docs/assets"
+    browser = args.browser or next(filter(None,map(shutil.which,BROWSERS)),None)
+    if not browser:
+        sys.exit("HOLD: no Chromium found; pass --browser")
+    art = logo_image(browser)
+    assets = ASSETS
     (assets/"badges").mkdir(parents=True,exist_ok=True)
-    for path in (assets/"logo.png",ROOT/"connector/logo.png"):
-        logo_image(512).save(path,optimize=True)
-    poster(1280,640,str(font)).save(assets/"social-preview.png",optimize=True)
-    poster(1280,540,str(font)).save(assets/"store-banner.jpg",quality=90,optimize=True)
+    for path,size in ((assets/"logo.png",1024),(ROOT/"connector/logo.png",512)):
+        art.resize((size,size),Image.Resampling.LANCZOS).save(path,optimize=True)
+    poster(art,640,str(font)).save(assets/"social-preview.png",optimize=True)
+    poster(art,540,str(font)).save(assets/"store-banner.jpg",quality=93,subsampling=0,optimize=True)
     for name,(left,right,colour) in dict(version=("版本","v"+VERSION,"#2563EB"),license=("许可","MIT","#2563EB"),
                                          python=("Python","3.10+","#2563EB"),
                                          easyeda=("嘉立创 EDA 专业版","V4.1.60+","#0F9D74"),

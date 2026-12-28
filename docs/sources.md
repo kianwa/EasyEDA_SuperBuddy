@@ -14,8 +14,8 @@
 ## 图和吉祥物
 
 - 案例图是工具的输出原件（`preview/*.svg`），由 [picture.py](../superbuddy/picture.py) 按工程数据画出。图里的文字用读者设备上的字体显示。
-- 水豚吉祥物是为本项目画的原创形象：棕色毛、眯眼、头顶闪电、右下角对勾。它不是任何已有卡通形象或表情包的衍生作品，也没有使用别人的素材。
-- logo、徽章和两张宣传图由 [scripts/brand.py](../scripts/brand.py) 生成。位图里的文字用 Noto Sans SC（SIL OFL 1.1）渲染，字体文件不随仓库分发。
+- [黄色水豚矢量母版](assets/logo.svg) 为本项目绘制。耳机上的折线与两个焊盘组成闪电。没有引入第三方角色图、贴纸或商标，也不代表获任何品牌授权。
+- 在源码仓库运行 `python -B scripts/brand.py` 可从同一 SVG 导出 [1024 像素透明图](assets/logo.png)、512 像素扩展图标、[横幅](assets/store-banner.jpg) 和 GitHub 社交图 `docs/assets/social-preview.png`。仅维护者重新渲染时需要 Pillow、本地 Chromium 和 Noto Sans SC（SIL OFL 1.1）；可传 `--browser`、`--font` 指定路径。字体文件不随仓库分发，部署 Skill 不运行此脚本。
 
 ## 依赖从哪里来
 

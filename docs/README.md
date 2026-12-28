@@ -1,4 +1,6 @@
-# 文档导航
+<img src="assets/logo.png" width="88" alt="黄色水豚，戴着电路耳机" align="right" />
+
+# EasyEDA_SuperBuddy 文档导航
 
 | 我想 | 看这里 |
 |---|---|
@@ -11,7 +13,7 @@
 | 准备参赛材料 | [参赛说明](submission.md)：立项文案、录屏清单、提交前要办的事 |
 | 查第三方来源和许可 | [上游与许可](sources.md) |
 | 看版本变化 | [更新记录](../CHANGELOG.md) |
-| 让 AI 客户端用它 | [Skill 入口](../SKILL.md) 和 [仓库约定](../AGENTS.md) |
+| 让 AI 客户端用它 | [Skill 入口](../SKILL.md)；源码仓库另有 `AGENTS.md` |
 
 ## 输出目录里有什么
 

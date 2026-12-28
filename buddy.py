@@ -74,7 +74,9 @@ def parser():
         p.add_argument("folder",type=Path)
         p.add_argument("--receipt",required=True)
         p.add_argument("--baseline",type=Path,help="同时验证前版收据和 ECO 变化")
-    choices.add_parser("replay",help="复核留存的模型打分，不推理").add_argument("matrix",type=Path)
+    replay_cmd = choices.add_parser("replay",help="复核留存的模型打分，不推理")
+    replay_cmd.add_argument("matrix",type=Path)
+    replay_cmd.add_argument("--augment",type=Path,help="重建增强组提示所用的受审样本，默认使用随附样本")
     dataset = choices.add_parser("curate",help="按审核记录生成偏好 JSONL，不训练或上传")
     dataset.add_argument("input",type=Path)
     dataset.add_argument("--out",type=Path,required=True)
@@ -114,7 +116,7 @@ def execute(a):
             result["baseline_check"] = "PASS" if a.baseline else "NOT_RUN"
         return result
     if a.cmd=="replay":
-        return replay(a.matrix)
+        return replay(a.matrix,a.augment)
     if a.cmd=="curate":
         return curate(a.input,a.out)
     if a.cmd in ("brief","run"):

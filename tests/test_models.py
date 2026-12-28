@@ -1,9 +1,11 @@
 import copy
+from pathlib import Path
+import tempfile
 import unittest
 
-from superbuddy.common import ROOT, read
-from superbuddy.evaluation import cases, fixture, reconcile, training
-from superbuddy.intent import guard
+from superbuddy.common import ROOT, read, write
+from superbuddy.evaluation import cases, fixture, replay, training
+from superbuddy.intent import guard, reconcile
 from superbuddy.runtime import archive_name, health_summary
 
 
@@ -14,7 +16,22 @@ class ModelTests(unittest.TestCase):
         decision,issues = reconcile(case["text"],[p,p,dict(p,continuous_A=3)])
         self.assertEqual(issues,["continuous_A"])
         self.assertEqual(decision["tool"],"clarify")
+        self.assertIsNone(decision["continuous_A"])
         self.assertTrue(guard(case["text"],decision))
+
+    def test_replay_requires_the_same_prompts_and_augmentation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("baseline","augmented"):
+                record = ROOT/"evidence"/(name+".json")
+                self.assertEqual(replay(record)["inference"],"NOT_RUN")
+                data = read(record)
+                data["models"][0]["rows"]["normal"]["trace"]["calls"][0]["prompt_sha256"] = "changed"
+                altered = Path(tmp)/record.name
+                write(altered,data)
+                with self.assertRaisesRegex(ValueError,"prompt"):
+                    replay(altered)
+            with self.assertRaisesRegex(ValueError,"context differs"):
+                replay(ROOT/"evidence/baseline.json",ROOT/"examples/reviewed.json")
 
     def test_reject_leakage_and_unreviewed_data(self):
         sample = read(ROOT/"examples/reviewed.json")

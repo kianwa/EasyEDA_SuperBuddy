@@ -31,7 +31,7 @@ class EngineeringTests(unittest.TestCase):
             self.assertAlmostEqual(sum(path["nominal"]["layer_A"].values()),7)
         self.assertGreater(c["loop_mohm"],compare(GOAL,dict(DATA,copper_C=20))["candidates"][1]["loop_mohm"])
 
-    def test_stack_cannot_overlap_or_claim_an_unwritten_outer_layer(self):
+    def test_stack_cannot_overlap(self):
         stack = copy.deepcopy(DATA)
         stack["layers"][1]["z_mm"] = .01
         with self.assertRaisesRegex(ValueError,"overlapping"):

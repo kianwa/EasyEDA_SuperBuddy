@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
-import shutil
+import re
 import subprocess
 import sys
 import tempfile
@@ -91,6 +91,9 @@ def matches(dest,expected):
             require(key in expected["files"] and path.stat().st_size<=2**20,"unexpected member: "+key)
             files[key] = digest(path.read_bytes())
     actual = read(dest/"installed.json")
+    require(actual.get("product")=="EasyEDA_SuperBuddy" and type(actual.get("version")) is str and
+            re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+",actual["version"]) and
+            actual.get("sha256")==digest(canonical(actual.get("files"))),"invalid installation manifest")
     # Different zlib builds may compress identical payloads differently. Verify both the
     # original archive digest and its members, not the compressor's choice of bytes.
     if EXTENSION in files and files[EXTENSION]!=expected["files"][EXTENSION]:
@@ -102,16 +105,28 @@ def matches(dest,expected):
             "different or incomplete skill; use --upgrade for an unmodified older version, or a new --skills-dir")
 
 
-def retire(dest):
-    """Move an unmodified install out of the skills root. Nothing is deleted."""
+def retirement(dest,upgrade=False):
+    """Preflight every selected client, including its backup location, before the first move."""
     old = read(dest/"installed.json")
-    require(old.get("product")=="EasyEDA_SuperBuddy" and isinstance(old.get("version"),str) and
-            isinstance(old.get("sha256"),str),"not an EasyEDA_SuperBuddy installation: "+str(dest))
     matches(dest,old)
+    if upgrade:
+        require(tuple(map(int,old["version"].split(".")))<tuple(map(int,VERSION.split("."))),
+                "not an older version; preserve this installation and choose a new --skills-dir")
     backup = cache()/"backups"/f"{old['version']}-{old['sha256'][:12]}-{digest(str(dest).encode())[:8]}"
+    require(backup.resolve()==backup.absolute() and not backup.is_relative_to(dest),
+            "redirected or nested backup directory")
     require(not os.path.lexists(backup),"backup already exists, move it away first: "+str(backup))
+    parent = next(p for p in backup.parents if p.exists())
+    require(parent.is_dir() and parent.stat().st_dev==dest.stat().st_dev,
+            "choose a backup cache on the installation volume")
+    return old,backup
+
+
+def retire(dest):
+    """Rename rather than copy/delete across volumes. The old tree remains intact."""
+    old,backup = retirement(dest)
     backup.parent.mkdir(parents=True,exist_ok=True)
-    shutil.move(str(dest),str(backup))
+    dest.rename(backup)
     matches(backup,old)
     return old["version"],backup
 
@@ -173,7 +188,7 @@ def main():
     if a.uninstall:
         found = {k:p for k,p in paths.items() if os.path.lexists(p)}
         for p in found.values():
-            matches(p,read(p/"installed.json"))
+            retirement(p)
         moved = {k:dict(zip(("version","backup"),map(str,retire(p)))) for k,p in found.items()}
         print(json.dumps(dict(status="HOLD",removed=moved,absent=sorted(set(paths)-set(found)),
                               next="备份目录可自行删除；缓存里的构建依赖不会自动清理。"),ensure_ascii=False,indent=2))
@@ -188,7 +203,7 @@ def main():
             except ValueError:
                 if not (a.upgrade and (p/"installed.json").is_file()):
                     raise
-                matches(p,read(p/"installed.json"))
+                retirement(p,upgrade=True)
                 stale.append(key)
         else:
             require(p.parent.resolve()==p.parent.absolute(),"redirected target: "+str(p))

@@ -4,11 +4,24 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from deploy import EXTENSION, NAME, destinations, install, payload
+from deploy import EXTENSION, NAME, destinations, install, payload, retirement
+from superbuddy.common import canonical, read
 from superbuddy.runtime import resource
 
 
 class DeploymentTests(unittest.TestCase):
+    def test_upgrade_does_not_move_same_version_or_bad_manifest(self):
+        with tempfile.TemporaryDirectory() as t:
+            dest = Path(t).resolve()/NAME
+            install(dest,payload())
+            with self.assertRaisesRegex(ValueError,"not an older version"):
+                retirement(dest,upgrade=True)
+            marker = dest/"installed.json"
+            marker.write_bytes(canonical(dict(read(marker),sha256="incorrect")))
+            with self.assertRaisesRegex(ValueError,"invalid installation manifest"):
+                retirement(dest)
+            self.assertTrue((dest/"SKILL.md").is_file())
+
     def test_installer_refuses_local_change(self):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t).resolve()/"AI Skills"

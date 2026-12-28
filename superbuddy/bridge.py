@@ -25,6 +25,8 @@ def extension():
             "extension identity")
     require(set(info["headerMenus"])=={"pcb","sch","home"} and b"var edaEsbuildExportName" in script,
             "extension entry")
+    require(info["entry"]=="./dist/index" and info["images"]["logo"]=="./images/logo.png" and
+            info["engines"]["eda"]=="^4.1.60","extension paths or editor range changed")
     return {"extension.json":manifest,"dist/index.js":script,"images/logo.png":(src/"logo.png").read_bytes(),
             "LICENSE":(ROOT/"LICENSE").read_bytes()}
 
@@ -43,7 +45,8 @@ def pack(path):
 def observe(obj, project, doc, kind):
     schema(obj,"type status target components nets known paths drc")
     target = schema(obj["target"],"project doc kind version tab")
-    require(obj["type"]=="observation" and obj["status"]=="HOLD" and kind in ("sch","pcb") and
+    require(all(re.fullmatch("[a-zA-Z0-9_-]{4,96}",v) for v in (project,doc)) and
+            obj["type"]=="observation" and obj["status"]=="HOLD" and kind in ("sch","pcb") and
             (target["project"], target["doc"], target["kind"])==(project, doc, kind) and
             isinstance(target["tab"],str) and target["tab"].strip(), "wrong target")
     match = re.fullmatch(r"4\.(\d+)\.(\d+)",target["version"])
@@ -97,19 +100,20 @@ async def listen(project,doc,kind,*,announce=print,timeout=120):
         if ws.request.path!="/superbuddy" or claimed:
             await ws.close(1008)
             return
+        paired = False
         try:
             hello = parse(await asyncio.wait_for(ws.recv(),timeout=5))
             if claimed or hello!={"type":"pair","code":code}:
                 await ws.close(1008)
                 return
-            claimed = True
+            paired = claimed = True
             await ws.send(json.dumps(dict(type="match",project=project,doc=doc,kind=kind)))
             response = observe(parse(await asyncio.wait_for(ws.recv(),timeout=min(timeout,88))),project,doc,kind)
             await ws.send('{"type":"received"}')
             if not result.done():
                 result.set_result(response)
         except Exception:
-            if claimed and not result.done():
+            if paired and not result.done():
                 result.set_exception(ValueError("incomplete or mismatched observation"))
             await ws.close(1008)
 

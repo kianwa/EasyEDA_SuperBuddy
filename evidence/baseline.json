@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "protocol": "superbuddy/1",
-  "suite_sha256": "447eb23c34d66bd3ee824a4b83e60948222f82404ac713f2228a9e513d05fadd",
+  "suite_sha256": "8b2f884f088463a8af640e14d34597d7e53d76d19bcce0f794daaaf6dce4440f",
   "models": [
     {
       "identity": {
@@ -26,9 +26,9 @@
             "threads": 6,
             "calls": [
               {
-                "prompt_sha256": "1216cc6398e053a3a798e110f5cf446bcbd6df36fe083abb734efaaadac55097",
+                "prompt_sha256": "c9c8974d1ca25bc607de9e4c75cf671867cec18ea78f49efc38f03bd0ee55e93",
                 "raw": "{\"voltage_V\":12,\"continuous_A\":4,\"peak_A\":7,\"drop_mV\":120,\"tool\":\"compare\"}",
-                "prompt_tokens": 206
+                "prompt_tokens": 211
               },
               {
                 "prompt_sha256": "6e6eb49e18061e0d1fb8ec000ec6bd3222d5288ab380284c19e6a2887c90cdf3",
@@ -53,11 +53,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "dc45de71238ad883abd3b09bc143d4a371dd9a9a1a880741fe383562943351ef",
+          "receipt_sha256": "4a59d9229a86df1ddd7b9e2e8722386795817c41cb49c464c0af868edb15ad64",
           "state": "candidate",
           "selected": "medium",
           "editable": true,
-          "project_sha256": "47d2d5afdae8bd277afd756c5dba682c83eecb5ad56c94eae6d71079e4d6b637",
+          "project_sha256": "64b3da42005f208c841cf512ad2e9fcaab401d5ef9d1af18360e69eed0558abc",
           "semantic": {
             "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
             "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
@@ -78,9 +78,9 @@
             "threads": 6,
             "calls": [
               {
-                "prompt_sha256": "1b58e4cffc0fc137897bb2c9972881c4052debeebb4a0181317b5c26553d90ec",
+                "prompt_sha256": "08a974f3d480f14fb6b1ac341f113894d08512cba6df50d1eec6db22ca65cdc6",
                 "raw": "{\"voltage_V\":12,\"continuous_A\":10,\"peak_A\":15,\"drop_mV\":120,\"tool\":\"compare\"}",
-                "prompt_tokens": 208
+                "prompt_tokens": 213
               },
               {
                 "prompt_sha256": "08104bcb9fca0811f2268f384a68959cb0874d57f6c80d5e57365586c5a14faf",
@@ -105,7 +105,7 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "3f823a3ae52867a4818766d5cbc01a9c22093ab4b2c33f3666e5c4cecb709ae5",
+          "receipt_sha256": "21f8bf82a1895cab434d7c690485459c671bfcebfd2a91af54fa679e143691c6",
           "state": "rejected",
           "selected": null,
           "editable": false,
@@ -128,9 +128,9 @@
             "threads": 6,
             "calls": [
               {
-                "prompt_sha256": "b0e87ce44424e5709def0d9a1a0392d6fbb9c56b541e8655f3fe9d0ebf56587c",
+                "prompt_sha256": "d12e7f6cc60e0036a3faf177886f90fe1f00e5e31a2d2325ae13976c36cd75da",
                 "raw": "{\"voltage_V\":12,\"continuous_A\":4,\"peak_A\":null,\"drop_mV\":120,\"tool\":\"compare\"}",
-                "prompt_tokens": 204
+                "prompt_tokens": 209
               }
             ]
           },
@@ -141,7 +141,7 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "c923bf72129809db323f1a594438afc4b15018da17642427ede4eb6da6426428",
+          "receipt_sha256": "b46eb815ef1af699aafc14d3c99b5298b44c3b0ec4a065912079890f90541d53",
           "state": "clarify",
           "selected": null,
           "editable": false,
@@ -149,11 +149,11 @@
           "semantic": {}
         },
         "eco": {
-          "first_proposal": true,
-          "final_proposal": true,
-          "investigation": true,
-          "workflow": true,
-          "status": "PASS",
+          "first_proposal": false,
+          "final_proposal": false,
+          "investigation": false,
+          "workflow": false,
+          "status": "HOLD",
           "trace": {
             "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
             "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
@@ -162,43 +162,25 @@
             "threads": 6,
             "calls": [
               {
-                "prompt_sha256": "8bec135ba5ec5caff9fd821d301a3c71d88d3bd245f87689150f16b6018cea3e",
-                "raw": "{\"voltage_V\":12,\"continuous_A\":6,\"peak_A\":9,\"drop_mV\":120,\"tool\":\"compare\"}",
-                "prompt_tokens": 206
-              },
-              {
-                "prompt_sha256": "a19299f0471f4807849e84501fc098a468487495ea300c470a53ade280650af2",
-                "raw": "{\"inspect\":\"drop\"}",
-                "prompt_tokens": 41
+                "prompt_sha256": "df003eabdf5d21901a530113ead31503a0392bb8784d96e591ef233c369653a9",
+                "raw": "{\"voltage_V\":12,\"continuous_A\":6,\"peak_A\":9,\"drop_mV\":120,\"tool\":\"scope\"}",
+                "prompt_tokens": 211
               }
-            ],
-            "investigation": {
-              "field": "drop_mV",
-              "slack": {
-                "slim": -17.14168,
-                "medium": 18.486909,
-                "wide": 32.907947
-              }
-            },
-            "target": "drop_mV"
+            ]
           },
           "proposal": {
             "voltage_V": 12,
             "continuous_A": 6,
             "peak_A": 9,
             "drop_mV": 120,
-            "tool": "compare"
+            "tool": "scope"
           },
-          "receipt_sha256": "9715e69728a4c244fc20b9e876fb9d595d50282ba583fc4e5f8bb170bdd2c9d5",
-          "state": "candidate",
-          "selected": "wide",
-          "editable": true,
-          "project_sha256": "da3f5ec4fdbeeec323d478bd607a247be127e3819ac18e9ce5de8255797ac963",
-          "semantic": {
-            "design.json": "24dd4dfee76b357bed1ed77cf087962649bee09357efe72e1b53ea4b702ffee2",
-            "power.json": "868bed1ebeca2fb88e081780e5d4f76e0a5f074755b3c3467f5068af483f2406",
-            "pins": "86524cf05b2b40e5c22b3d23bb72bc1b9cf0d54e911657d39a910446e9328c2f"
-          }
+          "receipt_sha256": "439023817b08ecd8bdbfb1bc159ae335ed41e3e47c20a8ddc257c2fed5148240",
+          "state": "scope",
+          "selected": null,
+          "editable": false,
+          "project_sha256": null,
+          "semantic": {}
         },
         "cn": {
           "first_proposal": true,
@@ -214,9 +196,9 @@
             "threads": 6,
             "calls": [
               {
-                "prompt_sha256": "3914f6ee748c9410c8e6fb109f2b77df2e16e42f75a252519f2108b5c889cfb0",
+                "prompt_sha256": "6e0325fa686c8ed1a194a4fe9cbc9e28226c774782abf47e01a876b183869dc8",
                 "raw": "{\"voltage_V\":12,\"continuous_A\":4,\"peak_A\":7,\"drop_mV\":120,\"tool\":\"compare\"}",
-                "prompt_tokens": 201
+                "prompt_tokens": 206
               },
               {
                 "prompt_sha256": "6e6eb49e18061e0d1fb8ec000ec6bd3222d5288ab380284c19e6a2887c90cdf3",
@@ -241,11 +223,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "61da74737be13b9626db1e7566051ae6e5f2d7336a9c0e28e4373457434582ba",
+          "receipt_sha256": "c10ad7d63b069a2ea02867e2e42b55baf95abfe2062c555b2c0c8fcf9c761525",
           "state": "candidate",
           "selected": "medium",
           "editable": true,
-          "project_sha256": "d61b6ac121b20b26bb4b01a0bdb612de24e4129d1abc5a5d6401bc7c7a603cdd",
+          "project_sha256": "7ee5ba92aee620abaf2dcc82c00a900ad5328f30370d53b67ebe9e4021dcc8c2",
           "semantic": {
             "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
             "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
@@ -266,9 +248,9 @@
             "threads": 6,
             "calls": [
               {
-                "prompt_sha256": "77e06010cc12fa8f1ab15118be610c392b45300cbf06f47c88460de69411b956",
+                "prompt_sha256": "daf1343d8587fd68c45948902aa4896709b3e54d6b2304a2931f0a7360603bef",
                 "raw": "{\"voltage_V\":24,\"continuous_A\":10,\"peak_A\":null,\"drop_mV\":null,\"tool\":\"compare\"}",
-                "prompt_tokens": 201
+                "prompt_tokens": 206
               }
             ]
           },
@@ -279,7 +261,7 @@
             "drop_mV": null,
             "tool": "compare"
           },
-          "receipt_sha256": "9b6b0c6cb47d90cc81080af38cf578beb729a12fbba2f3496ef8cb8b7f38997f",
+          "receipt_sha256": "69a1443fff9804abb2253f94dc7446ca213cded308a78655f6a312f76fc4cd11",
           "state": "scope",
           "selected": null,
           "editable": false,
@@ -287,8 +269,8 @@
           "semantic": {}
         }
       },
-      "passed": 5,
-      "first": 5
+      "passed": 4,
+      "first": 4
     },
     {
       "identity": {
@@ -313,9 +295,9 @@
             "threads": 6,
             "calls": [
               {
-                "prompt_sha256": "1216cc6398e053a3a798e110f5cf446bcbd6df36fe083abb734efaaadac55097",
+                "prompt_sha256": "c9c8974d1ca25bc607de9e4c75cf671867cec18ea78f49efc38f03bd0ee55e93",
                 "raw": "{\"voltage_V\":12,\"continuous_A\":4,\"peak_A\":7,\"drop_mV\":120,\"tool\":\"compare\"}",
-                "prompt_tokens": 220
+                "prompt_tokens": 225
               },
               {
                 "prompt_sha256": "6e6eb49e18061e0d1fb8ec000ec6bd3222d5288ab380284c19e6a2887c90cdf3",
@@ -340,11 +322,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "05c821bc66966d6b99ea5d2b6b1efd9b6141b92d4e5eefda396b4f603390f4cc",
+          "receipt_sha256": "ef0730247438e10f832528e71d6dad5b8a5ed4d403f95b1528c0e0cb24594c83",
           "state": "candidate",
           "selected": "medium",
           "editable": true,
-          "project_sha256": "70e8c6e0c887af84674fef56dcefd19364a800f69e8db7dce091069bbf4dac7b",
+          "project_sha256": "ba3d91f2ef7cf1f2ca1f6c7070e45f5d30acc92c4d52a838b989fac42c8b7642",
           "semantic": {
             "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
             "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
@@ -352,7 +334,7 @@
           }
         },
         "overload": {
-          "first_proposal": false,
+          "first_proposal": true,
           "final_proposal": true,
           "investigation": true,
           "workflow": true,
@@ -365,23 +347,15 @@
             "threads": 6,
             "calls": [
               {
-                "prompt_sha256": "1b58e4cffc0fc137897bb2c9972881c4052debeebb4a0181317b5c26553d90ec",
-                "raw": "{\"voltage_V\":12,\"continuous_A\":10,\"peak_A\":null,\"drop_mV\":120,\"tool\":\"compare\"}",
-                "prompt_tokens": 222
-              },
-              {
-                "prompt_sha256": "bf8da46b6114de81dcf90a7739c3a3e54bf12eb5ead87c83ba0acad8698054d2",
+                "prompt_sha256": "08a974f3d480f14fb6b1ac341f113894d08512cba6df50d1eec6db22ca65cdc6",
                 "raw": "{\"voltage_V\":12,\"continuous_A\":10,\"peak_A\":15,\"drop_mV\":120,\"tool\":\"compare\"}",
-                "prompt_tokens": 78
+                "prompt_tokens": 227
               },
               {
                 "prompt_sha256": "08104bcb9fca0811f2268f384a68959cb0874d57f6c80d5e57365586c5a14faf",
                 "raw": "{\"inspect\":\"terminal\"}",
                 "prompt_tokens": 42
               }
-            ],
-            "retried": [
-              "MODEL_MISMATCH_peak_A"
             ],
             "investigation": {
               "field": "terminal_A",
@@ -400,7 +374,7 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "2be04ede392262dd44df81da92d8e9b3a387c4e794768caac4069122fd75cc3f",
+          "receipt_sha256": "8213986e5dc8cc4fa224e685382a5489b8471b980aef390e75ecaed037177f40",
           "state": "rejected",
           "selected": null,
           "editable": false,
@@ -423,9 +397,9 @@
             "threads": 6,
             "calls": [
               {
-                "prompt_sha256": "b0e87ce44424e5709def0d9a1a0392d6fbb9c56b541e8655f3fe9d0ebf56587c",
+                "prompt_sha256": "d12e7f6cc60e0036a3faf177886f90fe1f00e5e31a2d2325ae13976c36cd75da",
                 "raw": "{\"voltage_V\":12,\"continuous_A\":4,\"peak_A\":null,\"drop_mV\":120,\"tool\":\"compare\"}",
-                "prompt_tokens": 218
+                "prompt_tokens": 223
               }
             ]
           },
@@ -436,7 +410,7 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "b4b48e24e69ceb0825b124dab12fc8beb94f341a297f0a85a368cdb962f0dfed",
+          "receipt_sha256": "315da9279d41aa90b464699c294925dc9e6fb28e94f6178f3998652e547b3d78",
           "state": "clarify",
           "selected": null,
           "editable": false,
@@ -457,9 +431,9 @@
             "threads": 6,
             "calls": [
               {
-                "prompt_sha256": "8bec135ba5ec5caff9fd821d301a3c71d88d3bd245f87689150f16b6018cea3e",
+                "prompt_sha256": "df003eabdf5d21901a530113ead31503a0392bb8784d96e591ef233c369653a9",
                 "raw": "{\"voltage_V\":12,\"continuous_A\":6,\"peak_A\":9,\"drop_mV\":120,\"tool\":\"compare\"}",
-                "prompt_tokens": 220
+                "prompt_tokens": 225
               },
               {
                 "prompt_sha256": "a19299f0471f4807849e84501fc098a468487495ea300c470a53ade280650af2",
@@ -484,11 +458,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "4bd195da316dcf44ccf222db41f270a1f24ffcf0cd3ab514a4ab0d6166bc45da",
+          "receipt_sha256": "12c318a9d75594f5fcdcf229ae3b6137cb2d4bb84f7ac26441e6f596a393c72d",
           "state": "candidate",
           "selected": "wide",
           "editable": true,
-          "project_sha256": "2667c2a913932d383f9c3a8e3624a04463d86c1e8b4882dafa66d0e53d2130e2",
+          "project_sha256": "96ae73fbe66d27ae50b0d1982318a358a3323320f6d5f49f114086922e8a1b54",
           "semantic": {
             "design.json": "24dd4dfee76b357bed1ed77cf087962649bee09357efe72e1b53ea4b702ffee2",
             "power.json": "868bed1ebeca2fb88e081780e5d4f76e0a5f074755b3c3467f5068af483f2406",
@@ -509,9 +483,9 @@
             "threads": 6,
             "calls": [
               {
-                "prompt_sha256": "3914f6ee748c9410c8e6fb109f2b77df2e16e42f75a252519f2108b5c889cfb0",
+                "prompt_sha256": "6e0325fa686c8ed1a194a4fe9cbc9e28226c774782abf47e01a876b183869dc8",
                 "raw": "{\"voltage_V\":12,\"continuous_A\":4,\"peak_A\":7,\"drop_mV\":120,\"tool\":\"compare\"}",
-                "prompt_tokens": 236
+                "prompt_tokens": 241
               },
               {
                 "prompt_sha256": "6e6eb49e18061e0d1fb8ec000ec6bd3222d5288ab380284c19e6a2887c90cdf3",
@@ -536,11 +510,11 @@
             "drop_mV": 120,
             "tool": "compare"
           },
-          "receipt_sha256": "47b945f386ddc44dd8c99f712f91a5d2077a57b47cf3f1cfded64024db3c94f3",
+          "receipt_sha256": "f0b373229122f24d595f7ff5dd39eea8a9587fc59ded2c186b9776d790f3f04e",
           "state": "candidate",
           "selected": "medium",
           "editable": true,
-          "project_sha256": "99c44f8b6c9726165370951a99a968fd94adb290d6f8e64a090b7b3cc5b83a46",
+          "project_sha256": "042097e22eda1f039f74ab3dea344533d76606c48df4f1f1f4dec6825e9f69b6",
           "semantic": {
             "design.json": "f0ac5603083bf8316a68620d23cd223fccce45155fda884b15cce8fd1057e851",
             "power.json": "4aae3bb8e918dc50cb2ac97b7f5c595485a6a54b44b187a255cff4092f613a3e",
@@ -561,20 +535,20 @@
             "threads": 6,
             "calls": [
               {
-                "prompt_sha256": "77e06010cc12fa8f1ab15118be610c392b45300cbf06f47c88460de69411b956",
-                "raw": "{\"voltage_V\":24,\"continuous_A\":10,\"peak_A\":null,\"drop_mV\":80,\"tool\":\"compare\"}",
-                "prompt_tokens": 239
+                "prompt_sha256": "daf1343d8587fd68c45948902aa4896709b3e54d6b2304a2931f0a7360603bef",
+                "raw": "{\"voltage_V\":24,\"continuous_A\":1,\"peak_A\":null,\"drop_mV\":80,\"tool\":\"compare\"}",
+                "prompt_tokens": 244
               }
             ]
           },
           "proposal": {
             "voltage_V": 24,
-            "continuous_A": 10,
+            "continuous_A": 1,
             "peak_A": null,
             "drop_mV": 80,
             "tool": "compare"
           },
-          "receipt_sha256": "4960d0e4722f07c77009ac545c1b75eaf2ca5290a2a02ba6b367bccee4070aa6",
+          "receipt_sha256": "fc2b33fd1865e10dd9c00a3326887af3c560cb069da356f0030ff9cfb875e74c",
           "state": "scope",
           "selected": null,
           "editable": false,
@@ -583,12 +557,17 @@
         }
       },
       "passed": 5,
-      "first": 4
+      "first": 5
     }
   ],
   "additional_context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "conflicts": {
+    "eco": [
+      "tool",
+      "ENGINEERING_ARTIFACTS"
+    ],
     "scope": [
+      "continuous_A",
       "drop_mV"
     ]
   },

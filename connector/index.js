@@ -38,7 +38,8 @@ var edaEsbuildExportName = (() => {
     check(Array.isArray(ids) && ids.length && ids.every(id => typeof id === 'string' && id) &&
       new Set(ids).size === ids.length, '元件记录缺失或重复。');
     const all = await (pcb ? eda.pcb_Net : eda.sch_Net).getAllNetsName();
-    check(Array.isArray(all) && all.length && all.every(n => typeof n === 'string'), '网络记录缺失。');
+    check(Array.isArray(all) && all.length && all.every(n => typeof n === 'string' && n.trim()) &&
+      new Set(all).size === all.length, '网络名称缺失或重复。');
     const paths = [];
     if (pcb) {
       for (const net of nets.slice(0, 2).filter(n => all.includes(n))) {

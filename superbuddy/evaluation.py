@@ -6,7 +6,7 @@ from . import PROTOCOL, VERSION
 from .common import ROOT, canonical, digest, parse, read, require, schema, unique, write
 from .flow import run, verify
 from .intent import FIELDS, guard, reconcile
-from .models import investigate
+from .models import INVESTIGATE, RETRY, SYSTEM, TRAIN, focus, investigate, prompt_bytes
 from .power import compare
 
 
@@ -26,6 +26,10 @@ def fixture(case):
 def training(records):
     require(type(records) is list and 0<len(records)<=100,"reviewed records required")
     seen = {tuple(c["values"]) for c in cases()}
+    for line in TRAIN.splitlines():
+        if line.startswith("{"):
+            example = parse(line)
+            seen.add(tuple(example[k] for k in FIELDS))
     sources = set()
     for row in records:
         schema(row,"source license review text accept reject reason")
@@ -61,15 +65,28 @@ def curate(path,dest):
     return dict(rows=len(rows),sha256=digest(dest.read_bytes()),trained=False)
 
 
-def grade(case,proposal,trace,report):
+def grade(case,proposal,trace,report,extra):
     calls = trace["calls"]
     expected = fixture(case)
     require(calls,"missing model trace")
     raw = [parse(row["raw"]) for row in calls]
+    issues = guard(case["text"],raw[0])
+    retry = issues if issues and all(i.startswith("MODEL_MISMATCH_") for i in issues) else []
+    require(trace.get("retried",[])==retry,"unjustified or missing retry")
+    prompts = [(SYSTEM,extra+TRAIN+case["text"])]
+    if retry:
+        prompts.append((RETRY,case["text"]))
+    require(len(raw)>=len(prompts) and raw[len(prompts)-1]==proposal,"proposal not bound to response")
+    problem = None if guard(case["text"],proposal) else focus(compare(proposal,read(ROOT/"examples/bridge.json")))
+    if problem:
+        prompts.append((INVESTIGATE,"Investigate: "+problem))
+    require(trace.get("target")==problem and
+            [row["prompt_sha256"] for row in calls]==[digest(prompt_bytes(*p)) for p in prompts],
+            "prompt or investigation changed")
     first = raw[0]==expected
     tools = [x["inspect"] for x in raw if "inspect" in x]
     action_ok = tools==([case["inspect"]] if case["inspect"] else [])
-    facts_ok = proposal==expected and raw[bool(trace.get("retried"))]==proposal
+    facts_ok = proposal==expected
     if tools:
         reference = investigate(compare(proposal,read(ROOT/"examples/bridge.json")),tools[-1])
         action_ok = action_ok and trace.get("investigation")==reference
@@ -100,7 +117,7 @@ def exercise(model,root,editable):
             if key=="normal" and report["state"]=="candidate":
                 base = receipt
             phase = "grading"
-            result = grade(case,proposal,trace,report)
+            result = grade(case,proposal,trace,report,model.extra)
             semantic = {f:digest(canonical(read(dest/f))) for f in ("design.json","power.json") if (dest/f).exists()}
             if report["editable"]:
                 raw = read(dest/"checks.json")["raw"]
@@ -133,8 +150,10 @@ def differences(results):
 
 
 def evaluate(models,root,editable):
-    require(models and len({m.identity["gguf_sha256"] for m in models})==len(models),"distinct GGUFs required")
-    require(all(m.extra==models[0].extra for m in models),"unequal context")
+    require(len(models)>=2 and len({m.identity["gguf_sha256"] for m in models})==len(models),
+            "matrix requires at least two distinct GGUFs")
+    require(all(m.extra==models[0].extra and all(m.identity[k]==models[0].identity[k]
+                for k in ("runner_sha256","context","threads")) for m in models),"unequal context or runtime")
     root.mkdir()
     results = [exercise(m,root/f"model-{i+1}",editable) for i,m in enumerate(models)]
     conflicts = differences(results)
@@ -148,22 +167,31 @@ def evaluate(models,root,editable):
                  matrix_sha256=digest((root/"matrix.json").read_bytes()))
 
 
-def replay(matrix):
+def replay(matrix,reviewed=None):
     doc = read(matrix)
     require(doc["suite_sha256"]==suite_id() and doc["version"]==VERSION and doc["protocol"]==PROTOCOL,
             "version or evaluation set changed")
     models = unique((m["identity"]["gguf_sha256"],m) for m in doc["models"])
-    require(models,"no models")
+    require(len(models)>=2,"at least two models required")
+    extra = ""
+    if reviewed or doc["additional_context_sha256"]!=digest(b""):
+        extra = augmentation(reviewed or ROOT/"examples/reviewed.json")
+    require(doc["additional_context_sha256"]==digest(extra.encode()),"reviewed context differs")
     require(differences(doc["models"])==doc["conflicts"],"conflicts changed")
     reports = []
     for m in models.values():
+        require(all(m["identity"][k]==doc["models"][0]["identity"][k]
+                    for k in ("runner_sha256","context","threads")),"unequal runtime")
         require(set(m["rows"])=={c["id"] for c in cases()},"missing test case")
         for case in cases():
             row = m["rows"][case["id"]]
             if "error" in row:
                 require(row["status"]=="HOLD","missing run cannot pass")
+                calls = (row.get("trace") or {}).get("calls",[])
+                require(bool(row.get("first_proposal"))==bool(calls and parse(calls[0]["raw"])==fixture(case)),
+                        "error row first score mismatch")
                 continue
-            grade_now = grade(case,row["proposal"],row["trace"],row)
+            grade_now = grade(case,row["proposal"],row["trace"],row,extra)
             require(all(row[k]==v for k,v in grade_now.items()),"score mismatch")
             require(all(row["trace"][k]==v for k,v in m["identity"].items()),"model mismatch")
         require(m["passed"]==sum(v["status"]=="PASS" for v in m["rows"].values()) and

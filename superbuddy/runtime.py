@@ -39,7 +39,9 @@ ARCHIVES = {
 
 
 def cache():
-    return Path(os.environ.get("SUPERBUDDY_CACHE", Path.home()/".cache"/"easyeda-superbuddy")).resolve()
+    path = Path(os.path.abspath(Path(os.environ.get("SUPERBUDDY_CACHE", Path.home()/".cache"/"easyeda-superbuddy")).expanduser()))
+    require(path.resolve()==path and not path.is_symlink(),"redirected cache")
+    return path
 
 
 def resource(key, fetch=False, source=None):

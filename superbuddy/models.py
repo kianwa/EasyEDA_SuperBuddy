@@ -14,16 +14,23 @@ from .runtime import doctor, isolated
 GRAMMAR = r'''root ::= "{\"voltage_V\":" n ",\"continuous_A\":" n ",\"peak_A\":" n ",\"drop_mV\":" n ",\"tool\":\"" ("compare" | "scope") "\"}"
 n ::= "null" | [0-9]+ ("." [0-9]+)?
 '''
-SYSTEM = ("You are a data extraction assistant. Copy supply voltage, rated current, peak current, "
-          "loop drop from the input. Use null for unknown values. Use compare for a fan interposer, "
-          "scope for other boards.")
-TRAIN = ('Example: fan interposer 24 V supply, rated 2 A, peak 5 A, loop drop 140 mV.\n'
-         '{"voltage_V":24,"continuous_A":2,"peak_A":5,"drop_mV":140,"tool":"compare"}\n'
+SYSTEM = ("Extract only the supply voltage, rated current, peak current and loop drop in the input. "
+          "Use null for missing values. Use compare only for a passive fan interposer. "
+          "Use scope for all other boards, including active drivers and controllers.")
+RETRY = ("Extract voltage, rated and peak currents and loop drop in order. "
+         "Copy every explicit value. Use compare for the fan bridge.")
+TRAIN = ('Example: fan interposer 12 V supply, rated 3 A, peak 6 A, loop drop 100 mV.\n'
+         '{"voltage_V":12,"continuous_A":3,"peak_A":6,"drop_mV":100,"tool":"compare"}\n'
          'Example: fan bridge 5 V supply, rated 1 A, peak unknown, loop drop 80 mV.\n'
          '{"voltage_V":5,"continuous_A":1,"peak_A":null,"drop_mV":80,"tool":"compare"}\nInput: ')
 INVESTIGATE = ("Choose a tool for the indicated failing constraint. Use via for a via, "
                "terminal for terminal, drop for drop.")
 CHOICE = r'root ::= "{\"inspect\":\"" ("terminal" | "via" | "drop" | "loss") "\"}"'
+
+
+def prompt_bytes(system,user):
+    require("<|" not in user and len(user)<=800,"untrusted or oversized chat delimiters; use host mode")
+    return f"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n{user}<|im_end|>\n<|im_start|>assistant\n".encode()
 
 
 def focus(screen):
@@ -61,12 +68,11 @@ class LocalModel:
                              context=self.budget["context"],threads=self.budget["threads"])
 
     def ask(self, system, user, grammar):
-        require("<|" not in user and len(user)<=800,"untrusted or oversized chat delimiters; use host mode")
-        prompt = f"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n{user}<|im_end|>\n<|im_start|>assistant\n"
+        prompt = prompt_bytes(system,user)
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             source = folder/"question.txt"
-            source.write_bytes(prompt.encode())
+            source.write_bytes(prompt)
             cmd = [self.runner,"-m",self.model,"-f",source,"--no-conversation","--no-escape","--simple-io",
                    "--grammar",grammar,"-t",str(self.budget["threads"]),"-c",str(self.budget["context"]),
                    "-n","96","--temp","0","--seed","9","--no-display-prompt","--no-warmup","--color","off"]
@@ -75,7 +81,7 @@ class LocalModel:
         raw = r.stdout.decode("utf8").strip().removesuffix("[end of text]").strip()
         data = parse(raw)
         stats = re.search(rb"prompt eval time\s*=.*?/\s*(\d+) tokens",r.stderr)
-        return data,dict(prompt_sha256=digest(prompt.encode()),raw=raw,
+        return data,dict(prompt_sha256=digest(prompt),raw=raw,
                          prompt_tokens=int(stats[1]) if stats else None)
 
     def propose(self,text,profile):
@@ -85,8 +91,7 @@ class LocalModel:
         issues = guard(text,proposal)
         if issues and all(i.startswith("MODEL_MISMATCH_") for i in issues):
             # One independent reread of the raw request. Never substitute the guard's answer.
-            proposal,retry = self.ask("Extract voltage, rated and peak currents and loop drop in order. "
-                                      "Copy every explicit value. Use compare for the fan bridge.",text,GRAMMAR)
+            proposal,retry = self.ask(RETRY,text,GRAMMAR)
             trace["calls"].append(retry)
             trace["retried"] = issues
             issues = guard(text,proposal)

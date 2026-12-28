@@ -217,7 +217,7 @@ def bars(power,x,y,width,pitch,detail):
 
 
 def chart(power,profile):
-    out = [label(40,52,"三档铜路径 vs 你的压降预算",28,INK,700),
+    out = [label(40,52,"三档铜路径与压降预算",28,INK,700),
            label(40,84,"条形是峰值电流下的供回路总压降。下面五项是各自的余量，负数或零就不通过。",17,MUTED)]
     out += bars(power,40,132,470,96,True)
     y = 132+3*96+6
@@ -230,6 +230,8 @@ def chart(power,profile):
 def summary(text,proposal,report,power,design,profile):
     state = report["state"]
     title,_ = STATE[state]
+    if state=="candidate" and not report["editable"]:
+        title = "只有方案，尚未建板"
     tone = TONE[state]
     out = [tag("path",d="M2 150 V26 A24 24 0 0 1 26 2 H934 A24 24 0 0 1 958 26 V150 Z",fill=tone),
            label(48,80,title,46,"#FFFFFF",700)]
@@ -246,8 +248,11 @@ def summary(text,proposal,report,power,design,profile):
     for i,row in enumerate(wrap(text,35.5,2)):
         out.append(label(48,230+i*34,row,24,INK,500))
     x = 48
-    for key,short in zip(FIELDS,("供电","持续","峰值","压降 ≤")):
+    for key,short in zip(FIELDS,("供电","持续","峰值","压降预算")):
         value = proposal[key]
+        if ("MODEL_MISMATCH_"+key in codes or "MISSING_"+key in codes or
+                "CONFLICT_"+key in codes or key in report.get("model_conflicts",[])):
+            value = None
         body = f"{short} {value:g} {UNIT[key]}" if value is not None else f"{short} ？"
         width = 30+sum(18 if ord(c)>0x2E7F else 11 for c in body)
         out.append(tag("rect",x=x,y=288,width=width,height=38,rx=19,fill="#EAF0F8" if value is not None else "#FDEFD3"))

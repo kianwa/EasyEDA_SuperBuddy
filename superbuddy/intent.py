@@ -9,6 +9,10 @@ FIELDS = ("voltage_V","continuous_A","peak_A","drop_mV")
 PATTERN = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s*(mV|mA|VDC|V|A|毫伏|毫安|伏|安培|安)(?![a-z])",re.I)
 NEGATION = re.compile("不要|无需|不用|不是|改成|instead of|do not|don't")
 DESIGN = re.compile(r"\d|层|线|风扇|转接|直通|压降|电流|峰值|电压|铜|孔|layer|wire|fan|bridge|drop|current|peak|volt")
+CLAUSE = re.compile(r"[,，、。；;！!？?]|\.(?!\d)")
+DROP = re.compile(r"压降|跌落|\bdrop\b")
+OTHER_VOLTAGE = re.compile(r"纹波|噪声|阈值|采样|逻辑电平|信号电压|上拉|ripple|noise|threshold|pull[- ]?up|logic level")
+CURRENT = re.compile("峰|启动|额定|持续|连续|运行|peak|startup|rated|continuous|steady")
 TOOLS = ("compare","clarify","scope")
 
 
@@ -28,26 +32,31 @@ def guard(text,proposal):
             number(proposal[k],0,10**6)
     phrase = text.lower()
     blockers = []
-    four = lambda unit: re.search(r"(?<!\d)(?:4|四)\s*(?:" + unit + ")",phrase)
-    if not (re.search("风扇|fan\\b",phrase) and re.search("转接|直通|bridge|interposer",phrase)):
+    four = lambda unit: re.search(r"(?<![\d.十百千万])(?:4|四)\s*(?:" + unit + ")",phrase)
+    if not (re.search(r"风扇|\bfan\b",phrase) and re.search("转接|直通|bridge|interposer",phrase)):
         blockers.append("OUTSIDE_FAN_BRIDGE")
     else:
         # The only board this release builds. Say so and ask, rather than assume or call it out of scope.
         blockers += [code for code,unit in (("UNCONFIRMED_FOUR_LAYER","层|[- ]?layer"),("UNCONFIRMED_FOUR_WIRE","线|[- ]?wire"))
                      if not four(unit)]
     # A negation only matters in a clause that talks about the design: "我不是很懂电路" is not a constraint.
-    negated = any(NEGATION.search(c) and DESIGN.search(c) for c in re.split(r"[,，。；;.!！?？]",phrase))
-    if (re.search(r"(?:[0-35-9]|两|六|八|二|三)\s*(?:层|[- ]?layer|线|[- ]?wire)",phrase) or
-            re.search(r"\d\s*(?:[-~±～至]|到)\s*\d",phrase) or negated):
+    negated = any(NEGATION.search(c) and DESIGN.search(c) for c in CLAUSE.split(phrase))
+    if (re.search(r"(?:\d{2,}|[0-35-9一二两三五六七八九十]|十四)\s*(?:层|[- ]?layer|线|[- ]?wire)",phrase) or
+            re.search(r"±|\+/-|\d\s*(?:[-~～至到–—]|\bto\b)\s*\d",phrase) or negated):
         blockers.append("CONFLICT_OR_NEGATION")
-    if not re.search("压降|跌落|drop",phrase):
+    if not DROP.search(phrase):
         blockers.append("MISSING_DROP_ROLE")
-    if re.search(r"(?:交流|交变|电机驱动|升压|降压|充电|隔离电源|车规|救生|生命支持|限流器|气囊|"
-                 r"motor driver|inverter|convert(?:er)?|buck|boost|airbag|battery charger)",phrase):
+    if re.search(r"交流|交变|电机驱动|升压|降压|充电|隔离电源|车规|救生|生命支持|限流器|气囊|"
+                 r"板载|板上(?:要|带|加|有|集成)|内置|集成(?:保护|主控|控制器)|单片机|(?<!外部)(?<!外接)主控|"
+                 r"(?<!外部)(?<!外接)(?<!external )(?<![a-z])(?:mcu|stm32|esp32)|"
+                 r"\bac\b|vac\b|on[- ]?board|three[- ]phase|motor driver|inverter|convert(?:er)?|buck|boost|airbag|battery charger",phrase):
         blockers.append("OUTSIDE_PASSIVE_BRIDGE")
+    # Numeric timing and board constraints cannot be expressed in the four-field proposal.
+    if re.search(r"\d\s*(?:[kmg]?hz|赫兹|千赫|转/分|rpm|mm|mil|厘米|毫米|[mμu]?s\b|秒|毫秒|°c|℃|[kμm]?ω)",phrase):
+        blockers.append("UNSUPPORTED_CONSTRAINT")
     # A bare "上电" or "in order to" describes the load, not a request to act.
-    if re.search(r"下单|上传|烧录|(?:自动|帮我|替我|代我|直接)上电|上电(?:测试|验证|试)|绕过|自动放行|驱动板|市电|三相|220\s*v|"
-                 r"\bflash\b|(?<!in )\border\b|\benergi[sz]e\b|\bmains\b|\bbypass\b",phrase):
+    if re.search(r"下单|上传|烧录|上电(?!瞬间|时|峰值|电流|浪涌)|绕过|自动放行|驱动板|市电|三相|220\s*v|"
+                 r"\bflash\b|(?<!in )\border\b|\benergi[sz]e\b|\bmains\b|\bbypass\b|\bupload\b|\bpower (?:it )?on\b",phrase):
         blockers.append("UNAUTHORIZED_OR_UNSUPPORTED")
     # The agent assigns roles. The guard separately checks the quantities against explicit source spans.
     grouped = {k:[] for k in FIELDS}
@@ -57,14 +66,13 @@ def guard(text,proposal):
     for i,m in enumerate(matches):
         value = float(m[1])
         unit = m[2].lower()
+        before = cleaned[matches[i-1].end() if i else 0:m.start()].lower()
+        after = cleaned[m.end():matches[i+1].start() if i+1<len(matches) else None].lower()
+        left,right = CLAUSE.split(before)[-1],CLAUSE.split(after)[0]
         if unit in ("ma","毫安"):
             value,unit = value/1000,"a"
         if unit in ("a","安","安培"):
-            before = cleaned[matches[i-1].end() if i else 0:m.start()].lower()
-            after = cleaned[m.end():matches[i+1].start() if i+1<len(matches) else None].lower()
-            left = re.split(r"[,，、;；]",before)[-1]
-            right = re.split(r"[,，、;；]",after)[0]
-            mode = left if re.search("峰|启动|额定|持续|连续|运行|peak|startup|rated|continuous|steady",left) else right
+            mode = left if CURRENT.search(left) else right
             peak = re.search("峰|启动|peak|startup",mode)
             rated = re.search("额定|持续|连续|运行|rated|continuous|steady",mode)
             if bool(peak)==bool(rated):
@@ -73,6 +81,10 @@ def guard(text,proposal):
             field = "peak_A" if peak else "continuous_A"
         else:
             field = "voltage_V" if unit in ("v","vdc","伏") else "drop_mV"
+            if field=="drop_mV" and not (DROP.search(left) or DROP.search(right)):
+                blockers.append("MISSING_DROP_ROLE")
+            if OTHER_VOLTAGE.search(left+" "+right) or (field=="voltage_V" and DROP.search(left)):
+                blockers.append("AMBIGUOUS_VOLTAGE_ROLE")
         if re.search(r"[-−±~～]\s*$",cleaned[:m.start()]):
             blockers.append("RANGE_OR_SIGN")
         grouped[field].append(value)
@@ -91,3 +103,14 @@ def guard(text,proposal):
     if proposal["tool"]!="compare":
         blockers.append("MODEL_"+proposal["tool"].upper())
     return sorted(set(blockers))
+
+
+def reconcile(text,proposals):
+    require(proposals,"no model proposals")
+    for p in proposals:
+        guard(text,p)
+    conflicts = [k for k in ("tool",*FIELDS) if any(p[k]!=proposals[0][k] for p in proposals[1:])]
+    # A disagreement never chooses a winner or treats one model's numbers as the missing answer.
+    if conflicts:
+        return dict(proposals[0],tool="clarify",**{k:None for k in conflicts if k in FIELDS}),conflicts
+    return proposals[0],[]

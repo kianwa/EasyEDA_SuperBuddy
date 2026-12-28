@@ -5,7 +5,7 @@ import subprocess
 from . import PROTOCOL, VERSION
 from .common import ROOT, canonical, digest, parse, read, require, schema, unique, write
 from .flow import run, verify
-from .intent import FIELDS, guard
+from .intent import FIELDS, guard, reconcile
 from .models import investigate
 from .power import compare
 
@@ -61,15 +61,6 @@ def curate(path,dest):
     return dict(rows=len(rows),sha256=digest(dest.read_bytes()),trained=False)
 
 
-def reconcile(text,proposals):
-    require(proposals,"no model proposals")
-    for p in proposals:
-        guard(text,p)
-    conflicts = [k for k in ("tool",*FIELDS) if any(p[k]!=proposals[0][k] for p in proposals[1:])]
-    # Abstention is the only outcome of a conflict. No vote may override the original request.
-    return (dict(proposals[0],tool="clarify") if conflicts else proposals[0]),conflicts
-
-
 def grade(case,proposal,trace,report):
     calls = trace["calls"]
     expected = fixture(case)
@@ -105,7 +96,7 @@ def exercise(model,root,editable):
             report = run(case["text"],proposal,dest,editable=editable,trace=trace,**opts)
             phase = "verification"
             receipt = report.pop("receipt_sha256")
-            require(verify(dest,receipt)==report,"receipt mismatch")
+            require(verify(dest,receipt,opts.get("baseline"))==report,"receipt mismatch")
             if key=="normal" and report["state"]=="candidate":
                 base = receipt
             phase = "grading"

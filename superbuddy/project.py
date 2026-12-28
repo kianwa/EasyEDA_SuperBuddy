@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import tempfile
 
-from .common import canonical, digest, inventory, parse, read, require, unique, write
+from .common import canonical, digest, inventory, number, parse, read, require, unique, write
 from .runtime import BUILDER, isolated, node, stage_builder
 
 
@@ -45,7 +45,9 @@ def inspect(project, design):
     hashes = inventory(project)
     require(set(hashes)==FILES and not (project/"sch/Schematic1/Schematic1.evar").stat().st_size,
             "partial project or alternate variant")
-    require(read(project/"SuperBuddyLab.eprj3")["name"]==design["name"],"wrong project")
+    index = read(project/"SuperBuddyLab.eprj3")
+    require(index["name"]==design["name"] and index["format"]=="folder" and index["pcb_count"]==1
+            and index["archive"] is False,"wrong project or board count")
     config,sch,_ = records(project/"sch/Schematic1/Schematic1.ecfg","SCH")
     _,page,symbols = records(project/"sch/Schematic1/P1.esch2","SCH_PAGE")
     _,pcb,lib = records(project/"pcb/PCB1.epcb2","PCB")
@@ -54,12 +56,21 @@ def inspect(project, design):
         return row
     require(meta(page)["schematic"]==config and meta(sch)["board"]==meta(pcb)["board"] and
             meta(pcb)["board"],"mixed documents")
-    connections, uidsets, footprints = {}, [], {}
+    connections, uidsets, references = {}, [], {}
     for source,section in ((page,"sch"),(pcb,"pcb")):
         attributes = unique(((r["parentId"],r["key"]),r["value"]) for r in source["ATTR"].values()
-                            if r and r["key"] in ("Designator","Unique ID","Footprint","NET","Device"))
+                            if r and r["key"] in ("Designator","Unique ID","Footprint","NET","Device","Symbol","Global Net Name"))
         owners = unique((v,k) for (k,tag),v in attributes.items() if tag=="Designator")
         require(set(owners)==set(design[section]["place"]),"changed references")
+        if section=="pcb":
+            require(set(owners.values())==source["COMPONENT"].keys(),"unidentified PCB component")
+        else:
+            flags = sorted((net,source["COMPONENT"][k]["x"],source["COMPONENT"][k]["y"])
+                           for (k,tag),net in attributes.items() if tag=="Global Net Name")
+            require(flags==sorted((f["net"],*f["at"]) for f in design["sch"]["flags"]),
+                    "power symbol moved or disconnected")
+            require({v["lineGroup"] for v in source["LINE"].values()}==set(source["WIRE"]),
+                    "dangling schematic wire")
         uids = {}
         for part in design["parts"]:
             ref = part["id"]
@@ -73,8 +84,15 @@ def inspect(project, design):
             device = parse(item["attrs"]["DeviceName"])
             require(device["name"]==part["name"] and device["uuid"]==attributes[key,"Device"],"device mismatch")
             uids[ref] = item["attrs"]["Unique ID"] if is_pcb else attributes[key,"Unique ID"]
+            # The builder assigns separate device UUIDs on the sheet and board. Their library
+            # references, not the transient device IDs, must describe the same part.
+            kind,definition = (lib if is_pcb else symbols)[device["uuid"]]
+            info = meta(definition)["attributes"]
+            require(kind=="DEVICE" and info["Name"]==part["name"] and
+                    attributes[key,"Footprint"]==info["Footprint"],"device binding")
+            refs = (info["Footprint"],info["Symbol"])
             if is_pcb:
-                require(attributes[key,"Footprint"]==footprints[ref] and item["locked"] is False,
+                require(refs==references[ref] and all(lib[i]==symbols[i] for i in refs) and item["locked"] is False,
                         "footprint binding or lock changed")
                 kind,fp = lib[attributes[key,"Footprint"]]
                 require(kind=="FOOTPRINT" and meta(fp)["title"]==part["footprint"]["name"],"footprint binding")
@@ -94,10 +112,8 @@ def inspect(project, design):
                                 pos in ([t["startX"],t["startY"]],[t["endX"],t["endY"]])
                                 for t in pcb["LINE"].values()),"track misses physical pad")
             else:
-                kind,definition = symbols[device["uuid"]]
-                require(kind=="DEVICE","schematic part identity")
-                info = meta(definition)["attributes"]
-                footprints[ref] = info["Footprint"]
+                require(attributes[key,"Symbol"]==info["Symbol"],"component symbol mismatch")
+                references[ref] = refs
                 kind,sym = symbols[info["Symbol"]]
                 require(kind=="SYMBOL" and meta(sym)["title"]==part["symbol"]["name"],"symbol binding")
                 pins = unique(((a["parentId"],a["key"]),a["value"]) for a in sym["ATTR"].values()
@@ -121,7 +137,12 @@ def inspect(project, design):
             len(pcb["PAD_NET"])==len(connections),"schematic / PCB identity or physical pins")
     layers = sorted(v["layerId"] for v in pcb["LAYER"].values() if v["use"] is True and
                     v["layerType"] in ("TOP","BOTTOM","SIGNAL","PLANE"))
-    physical = sorted(parse(k)[1] for k in pcb["LAYER_PHYS"] if parse(k)[1] in layers)
+    physical = unique((parse(k)[1],number(v["thickness"],0.001,10)) for k,v in pcb["LAYER_PHYS"].items()
+                      if parse(k)[1] in layers)
+    require(sorted(physical)==[1,2],"unexpected physical copper stack: review the builder and assumptions")
+    require({k for k,v in pcb["NET"].items() if v is not None}==
+            {canonical(["NET",n]).decode() for n in connections.values()},"wrong PCB net set")
+    require(all(t["unusedInnerLayers"]==[] for t in pcb["VIA"].values()),"via excludes an inner layer")
     require(layers==[1,2,15,16] and not any(pcb[t] for t in
             ("ARC","PAD","REGION","FILL","POUR","POURED","TRACK")),"unsupported layer or copper records")
     outline, = pcb["POLY"].values()
@@ -141,7 +162,8 @@ def inspect(project, design):
                     x1<=x<=x2 and y1==y2 and 2*abs(y-y1)+outer<=width}
         require(len(touching)==3,"via row not fully inside all three rail widths")
     return dict(pins=connections,uid=uidsets[0],tracks=len(tracks),vias=len(vias),layers=layers,
-                physical_copper_records=physical,project_sha256=digest(canonical(hashes)))
+                physical_copper_records=sorted(physical),physical_copper_mil={str(k):v for k,v in physical.items()},
+                project_sha256=digest(canonical(hashes)))
 
 
 def emit(dest, design):

@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from superbuddy.common import read
+from superbuddy.common import canonical, digest, read
 from superbuddy.flow import run, verify
 from superbuddy.intent import guard
 
@@ -43,6 +43,50 @@ class FlowTests(unittest.TestCase):
                 r = run(text,proposal,root/state)
                 self.assertEqual(verify(root/state,r["receipt_sha256"])["state"],state)
                 self.assertFalse((root/state/"firmware").exists())
+
+    def test_other_functions_and_ambiguous_units_never_become_a_bridge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for i,(state,text) in enumerate((
+                    ("scope",TEXT+"还要板载 STM32 主控。"),
+                    ("scope",TEXT+"请你上电。"),
+                    ("scope",TEXT.replace("12V","12 V AC")),
+                    ("scope",TEXT+"PWM 改为 30 kHz。"),
+                    ("clarify",TEXT.replace("总压降","压降未知，纹波")),
+                    ("clarify",TEXT.replace("7A","7A ± 20%")),
+                    ("clarify",TEXT.replace("四层","十四层")))):
+                with self.subTest(text=text):
+                    out = Path(tmp)/str(i)
+                    self.assertEqual(run(text,PLAN,out)["state"],state)
+                    self.assertFalse((out/"design.json").exists())
+
+    def test_plan_and_receipt_cannot_claim_an_editable_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/"plan"
+            run(TEXT,PLAN,out,editable=False)
+            sheet = (out/"REVIEW_HOLD.md").read_text(encoding="utf8")
+            self.assertNotIn("生成了候选工程",sheet)
+            self.assertIn("没有生成可编辑工程",sheet)
+            marker = out/"receipt.json"
+            receipt = read(marker)
+            receipt["report"]["status"] = "READY"
+            receipt["report"]["options"][0]["drop_mV"] = 0
+            marker.write_bytes(canonical(receipt))
+            with self.assertRaisesRegex(ValueError,"changed conclusion"):
+                verify(out,digest(marker.read_bytes()))
+
+    def test_current_eco_rechecks_the_independent_baseline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a,b = Path(tmp)/"a",Path(tmp)/"b"
+            old = run(TEXT,PLAN,a,editable=False)
+            opts = dict(baseline=a,receipt=old["receipt_sha256"],editable=False)
+            with self.assertRaisesRegex(ValueError,"only current changes"):
+                run(TEXT.replace("12V","24V"),dict(PLAN,voltage_V=24),b,**opts)
+            self.assertFalse(b.exists())
+            updated = run(TEXT.replace("7A","9A"),dict(PLAN,peak_A=9),b,**opts)
+            verify(b,updated["receipt_sha256"],a)
+            (a/"power.json").write_bytes(b"{}")
+            with self.assertRaisesRegex(ValueError,"changed"):
+                verify(b,updated["receipt_sha256"],a)
 
     def test_eco_and_non_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:

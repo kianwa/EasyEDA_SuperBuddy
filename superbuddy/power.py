@@ -16,13 +16,14 @@ def profile(data):
            "pwm_Hz pulses_per_rev controller io pwm_loss independent_cutoff")
     require(isinstance(data["basis"],str) and data["basis"].strip() and len(data["basis"])<=240,"basis required")
     require([r["id"] for r in data["layers"]]==[1,15,16,2],"four ordered copper layers required")
-    prev = -1
+    prev = None
     for row in data["layers"]:
         schema(row,"id z_mm copper_um")
+        require(type(row["id"]) is int,"invalid layer ID")
         z = number(row["z_mm"],0,4)
-        require(z>prev and (prev>=0 or z==0), "layer depths")
-        number(row["copper_um"],9,140)
-        prev = z
+        half = number(row["copper_um"],9,140)/2000
+        require(z==0 if prev is None else z-half>prev, "invalid layer depths or overlapping copper")
+        prev = z+half
     number(data["copper_C"],20,180)
     number(data["plating_um"],5,70)
     number(data["via_imbalance"],1,4)

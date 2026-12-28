@@ -31,6 +31,12 @@ class EngineeringTests(unittest.TestCase):
             self.assertAlmostEqual(sum(path["nominal"]["layer_A"].values()),7)
         self.assertGreater(c["loop_mohm"],compare(GOAL,dict(DATA,copper_C=20))["candidates"][1]["loop_mohm"])
 
+    def test_stack_cannot_overlap_or_claim_an_unwritten_outer_layer(self):
+        stack = copy.deepcopy(DATA)
+        stack["layers"][1]["z_mm"] = .01
+        with self.assertRaisesRegex(ValueError,"overlapping"):
+            compare(GOAL,stack)
+
     def test_firmware_pin_and_exclusive_claim(self):
         design = geometry(compare(GOAL,DATA)["candidates"][1],DATA)
         pins = terminals(design)
@@ -51,6 +57,7 @@ class EngineeringTests(unittest.TestCase):
             self.assertEqual(r["raw"]["vias"],12)
             self.assertEqual(r["raw"]["pins"],r["netlists"]["sch"])
             self.assertEqual(r["raw"]["physical_copper_records"],[1,2])
+            self.assertAlmostEqual(r["raw"]["physical_copper_mil"]["1"]*25.4,35,delta=0.1)
             board = root/"candidate/pcb/PCB1.epcb2"
             sheet = root/"candidate/sch/Schematic1/P1.esch2"
             source = sheet.read_text(encoding="utf8")
@@ -61,7 +68,8 @@ class EngineeringTests(unittest.TestCase):
             sheet.write_text(source,encoding="utf8")
             src = board.read_bytes()
             for old,new in [(b'"padNet":"PWM"',b'"padNet":"PGND"'),(b'"viaDiameter":28',b'"viaDiameter":21'),
-                            (b'"width":126',b'"width":16')]:
+                            (b'"width":126',b'"width":16'),(b'"unusedInnerLayers":[]',b'"unusedInnerLayers":[15,16]'),
+                            (b'"thickness":1.379',b'"thickness":0')]:
                 self.assertIn(old,src)
                 board.write_bytes(src.replace(old,new))
                 with self.assertRaises(ValueError):

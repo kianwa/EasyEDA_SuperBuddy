@@ -12,10 +12,10 @@ import zipfile
 from superbuddy import PROTOCOL, VERSION
 from superbuddy.bridge import listen, observe, pack
 from superbuddy.common import ROOT, digest, new_directory, read, require, write
-from superbuddy.evaluation import augmentation, cases, curate, evaluate, fixture, reconcile, replay
+from superbuddy.evaluation import augmentation, cases, curate, evaluate, fixture, replay
 from superbuddy.flow import run, verify
 from superbuddy.handoff import compact
-from superbuddy.intent import brief
+from superbuddy.intent import brief, reconcile
 from superbuddy.models import LocalModel
 from superbuddy.runtime import doctor
 
@@ -26,7 +26,7 @@ def simulate(dest,editable):
         key = c["id"]
         opts = dict(baseline=dest/"normal",receipt=outputs["normal"]["receipt_sha256"]) if key=="eco" else {}
         info = run(c["text"],fixture(c),dest/key,editable=editable,**opts)
-        report = verify(dest/key,info["receipt_sha256"])
+        report = verify(dest/key,info["receipt_sha256"],opts.get("baseline"))
         require(report["state"]==c["state"] and report.get("selected")==c["selected"],"unexpected result: "+key)
         outputs[key] = dict(state=report["state"],selected=report.get("selected"),
                             editable=report["editable"],receipt_sha256=info["receipt_sha256"])
@@ -70,10 +70,10 @@ def parser():
         p.add_argument("--out",type=Path,required=True,help="新目录，父目录须存在")
     audit = choices.add_parser("verify",help="复核原始文件与固定回执")
     context = choices.add_parser("context",help="验证后只显示紧凑上下文，改版时可列出变化文件")
-    context.add_argument("--baseline",type=Path)
     for p in (audit,context):
         p.add_argument("folder",type=Path)
         p.add_argument("--receipt",required=True)
+        p.add_argument("--baseline",type=Path,help="同时验证前版收据和 ECO 变化")
     choices.add_parser("replay",help="复核留存的模型打分，不推理").add_argument("matrix",type=Path)
     dataset = choices.add_parser("curate",help="按审核记录生成偏好 JSONL，不训练或上传")
     dataset.add_argument("input",type=Path)
@@ -107,13 +107,12 @@ def execute(a):
                              announce=lambda code:print("本机单次配对码:",code,file=sys.stderr,flush=True)))
         write(a.out,result["observation"])
         return result
-    if a.cmd=="verify":
-        return verify(a.folder,a.receipt)
-    if a.cmd=="context":
-        report = verify(a.folder,a.receipt)
-        if a.baseline:
-            verify(a.baseline,read(a.folder/"eco.json")["prior_receipt"])
-        return compact(a.folder,report,a.baseline)
+    if a.cmd in ("verify","context"):
+        report = verify(a.folder,a.receipt,a.baseline)
+        result = report if a.cmd=="verify" else compact(a.folder,report,a.baseline)
+        if (a.folder/"eco.json").is_file():
+            result["baseline_check"] = "PASS" if a.baseline else "NOT_RUN"
+        return result
     if a.cmd=="replay":
         return replay(a.matrix)
     if a.cmd=="curate":
@@ -148,7 +147,7 @@ def execute(a):
     proposal,trace["conflicts"] = reconcile(a.text,proposals)
     result = run(a.text,proposal,a.out,profile=a.profile,editable=editable,
                  baseline=a.baseline,receipt=a.receipt,trace=trace)
-    verify(a.out,result["receipt_sha256"])
+    verify(a.out,result["receipt_sha256"],a.baseline)
     return dict(result,read_first=["preview/summary.svg","REVIEW_HOLD.md"])
 
 

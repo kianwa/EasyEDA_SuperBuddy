@@ -1,4 +1,4 @@
-# EasyEDA-SuperBuddy
+# EasyEDA_SuperBuddy
 
 #嘉立创EDA AI生态热身赛
 

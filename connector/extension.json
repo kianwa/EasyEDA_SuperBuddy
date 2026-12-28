@@ -1,0 +1,22 @@
+{
+  "name": "easyeda-superbuddy",
+  "displayName": "EasyEDA_SuperBuddy",
+  "uuid": "a940a39706de4aa3ac244ffd970abe54",
+  "description": "Agent Skill 的只读取证连接器。单次确认后把当前图页的核对摘要交给本机 Agent。",
+  "version": "0.1.0",
+  "publisher": "EasyEDA_SuperBuddy Contributors",
+  "engines": {"eda": "^4.1.60"},
+  "license": "MIT",
+  "repository": {"type": "github", "url": ""},
+  "categories": "Other",
+  "keywords": ["Agent", "PCB", "DFM"],
+  "images": {"logo": "./images/logo.png"},
+  "activationEvents": {},
+  "entry": "./dist/index",
+  "dependentExtensions": {},
+  "headerMenus": {
+    "home": [{"id":"sbHome","title":"SuperBuddy","menuItems":[{"id":"sbIntro","title":"连接说明","registerFn":"about"}]}],
+    "sch": [{"id":"sbSch","title":"SuperBuddy","menuItems":[{"id":"sbSchLink","title":"交给本机 Agent 核对…","registerFn":"link"},{"id":"sbSchFile","title":"另存只读摘要…","registerFn":"snapshot"}]}],
+    "pcb": [{"id":"sbPcb","title":"SuperBuddy","menuItems":[{"id":"sbPcbLink","title":"交给本机 Agent 核对…","registerFn":"link"},{"id":"sbPcbFile","title":"另存只读摘要…","registerFn":"snapshot"}]}]
+  }
+}

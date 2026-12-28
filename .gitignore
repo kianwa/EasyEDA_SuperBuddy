@@ -1,0 +1,13 @@
+node_modules/
+build/
+out/
+local/
+*.eext
+*.zip
+*.gguf
+*.onnx
+*.log
+.env*
+__pycache__/
+.DS_Store
+Thumbs.db

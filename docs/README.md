@@ -4,6 +4,8 @@
 
 | 你想做什么 | 从这里开始 |
 |---|---|
+| 让 AI 挑一个合适的贡献任务 | [任务大厅](contribution-tasks.md) |
+| 了解从复现、验收到发布的分工和标准 | [贡献全流程](contribution-flow.md) |
 | 挑选任务、运行测试和提交 PR | [贡献指南](../CONTRIBUTING.md) |
 | 了解能力边界和下一批验证工程 | [开发路线图](roadmap.md) |
 | 安装、升级，或不安装先试 | [快速开始](quick-start.md) |

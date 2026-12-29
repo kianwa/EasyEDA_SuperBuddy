@@ -19,6 +19,7 @@ from superbuddy.runtime import RESOURCES, cache, doctor, node, portable, resourc
 NAME = "easyeda-superbuddy"
 EXTENSION = "EasyEDA_SuperBuddy.eext"
 FILES = (
+    "docs/contribution-tasks.md", "docs/contribution-flow.md",
     "CONTRIBUTING.md", "docs/roadmap.md",
     "official_cli.py", "docs/official-cli.md", "tests/test_official_cli.py",
     "memory.py", "docs/memory.md", "tests/test_memory.py",
@@ -54,7 +55,8 @@ FILES = (
     "tests/test_runtime.py", "tests/test_deploy.py", "tests/test_product.py",
 )
 # Maintainer tools and the GitHub social preview are not runtime inputs.
-REPO_ONLY = (".gitattributes", ".gitignore", "AGENTS.md", "scripts/brand.py", "scripts/pack-skill.py",
+REPO_ONLY = ("scripts/contribute.py", ".github/workflows/contribution.yml",
+             ".gitattributes", ".gitignore", "AGENTS.md", "scripts/brand.py", "scripts/pack-skill.py",
              "docs/assets/social-preview.png")
 
 

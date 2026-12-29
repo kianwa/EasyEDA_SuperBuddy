@@ -4,7 +4,7 @@
 
 |来源|使用范围与许可|
 |---|---|
-|[嘉立创 EDA CLI 实机练习](https://oshwhub.com/article/article_lbarnkya)|依据公开题目，在本机独立创建提示符徽章；不复用文章图片、不分发原生库、工程或账户资料|
+|[嘉立创 EDA CLI 实机练习](https://oshwhub.com/article/article_lbarnkya)|依据公开题目独立创建 R271，未复用文章图片。另以 [Release 附件](https://github.com/kianwa/EasyEDA_SuperBuddy/releases/tag/v1.3.0)分享脱敏工程和制造资料，不附账户或整套器件库。工程引用的第三方符号、封装与图框等权利归原权利人|
 |[AI 硬件开发工具生态灵感库](https://oshwhub.com/article/article_lmecuseu)|任务方向与顺序参考，A01–A13、T01–T10 为本项目索引。范围和证据是本项目对照结果，不是主办方认证|
 |[zhoushoujianwork/easyeda-agent](https://github.com/zhoushoujianwork/easyeda-agent/tree/cff9d75db1087ef217d785085cff50327ec8ac70)|设计参照及可选 `easyeda health` 只读集成。上游整体 MIT，`extension/src/beautify` 例外 Apache-2.0；未复制上游连接器、美化模块或编译包|
 |[嘉立创扩展指南](https://prodocs.lceda.cn/cn/api/guide/extension-json.html)、[官方 SDK](https://github.com/easyeda/easyeda-api-sdk/tree/6dd790c92482968f6431709fad80da6cc01b0b07)|SDK Apache-2.0，参照清单、浏览器 IIFE 和 ZIP 约定；用 `@jlceda/pro-api-types` 0.4.34 核过签名。扩展主进程只用 `eda.*` 提供的宿主接口，不加载远程代码|

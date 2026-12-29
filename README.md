@@ -83,6 +83,10 @@ python -B buddy.py run "核对六层板的叠层、阻抗和回流" --project re
 
 [正面放大](docs/assets/cases/badge-top.png) · [翻到背面看位号](docs/assets/cases/badge-bottom.png) · [看 EDA 原生布线](docs/assets/cases/badge-pcb.png) · [整页原理图](docs/assets/cases/badge-schematic.png)
 
+**[下载 R271 可编辑工程与制板资料（ZIP）](https://github.com/kianwa/EasyEDA_SuperBuddy/releases/download/v1.3.0/SuperBuddy-Badge-R271-HOLD.zip)** · [全部附件与校验清单](https://github.com/kianwa/EasyEDA_SuperBuddy/releases/tag/v1.3.0)
+
+解压后先读包内 README。工程包含原理图、PCB、Gerber、BOM、贴片坐标和像素映射，独立于 Skill 安装包。**仅供复核和送审，尚未打样。**
+
 **先省哪一笔？** 试算 5 块，就要装 1,280 颗灯。按同日公开阶梯价，原 0402 红灯约 38.91 美元，换成基础库 0603 红灯约 7.55 美元，**只这一项相差 31.36 美元**。两款灯的脚号极性相反，必须重新接线。新板用两颗 TM1640、16 路限流和四路反相电平转换。全板 5 份净装料约 30.11 美元，不含损耗、板费、上料、贴装和测试等费用，亮度还待实测。
 
 **从供电读到主控**　[查看原理图局部](docs/assets/cases/badge-control.png)

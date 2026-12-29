@@ -19,6 +19,7 @@ from superbuddy.runtime import RESOURCES, cache, doctor, node, portable, resourc
 NAME = "easyeda-superbuddy"
 EXTENSION = "EasyEDA_SuperBuddy.eext"
 FILES = (
+    "memory.py", "docs/memory.md", "tests/test_memory.py",
     "LICENSE", "README.md", "SKILL.md", "CHANGELOG.md", "buddy.py", "deploy.py",
     "connector/extension.json", "connector/index.js", "connector/logo.png",
     "docs/README.md", "docs/quick-start.md", "docs/showcase.md", "docs/FEATURES.md", "docs/review.md",

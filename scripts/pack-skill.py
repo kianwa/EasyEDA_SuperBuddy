@@ -14,7 +14,7 @@ from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile, ZipInfo
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from deploy import EXTENSION, FILES, NAME, REPO_ONLY, payload
-from superbuddy import CONNECTOR_VERSION, VERSION, tidy
+from superbuddy import CONNECTOR_VERSION, VERSION, cost, tidy
 from superbuddy.bridge import extension
 from superbuddy.common import ROOT, canonical, digest, inventory, new_output, read, require
 from superbuddy.evaluation import cases, fixture, replay, suite_id
@@ -23,6 +23,9 @@ from superbuddy.routing import ROUTES, score
 
 
 SKILL_ZIP = "EasyEDA_SuperBuddy_skill.zip"
+# Match the enabled v1.1.0 archive and its contents separately: DEFLATE varies by runtime.
+IMPORTED_ARCHIVE = "2ca687612f68defad75ea6f4c8287fd79b0bcf9d35eff4c0067b729f5aef147d"
+IMPORTED_MEMBERS = "825bd2ddd3511aaef352309847a6e75652642ff2893a7e276bbffb0e3d16f118"
 LINK = re.compile(r'\]\(([^)\n]+)\)|\b(?:src|href)=["\']([^"\']+)["\']')
 PRIVATE = re.compile(
     rb"(?i)(?:[a-z]:[\\/](?:users|documents and settings)[\\/]|/(?:home|users)/)[^<\s\\/]+[\\/]"
@@ -80,6 +83,45 @@ def check_links(files):
     return count
 
 
+def check_showcase(files):
+    recorded = read(ROOT/"evidence/badge.json")
+    pins = read(ROOT/"examples/badge-pins.json")
+    audit = recorded["offline_audit"]
+    require(digest(files["examples/badge-pins.json"])==audit["input_sha256"]["intent"] and
+            digest(canonical(pins))==audit["pin_map_sha256"] and len(pins)==audit["logical_pins"] and
+            recorded["status"]=="HOLD" and recorded["extension"]["version"]==CONNECTOR_VERSION and
+            recorded["extension"]["sha256"]==IMPORTED_ARCHIVE,
+            "badge case and recorded evidence differ")
+    cam = recorded["cam"]
+    gerber = audit["input_sha256"]["gerber"]
+    images = recorded["images"]
+    require(set(images)=={"badge-"+k for k in ("control","schematic","pcb","top","bottom","usb")} and
+            all(digest(files["docs/assets/cases/"+k+".png"])==v["sha256"] for k,v in images.items()) and
+            all(images["badge-"+k]["source_sha256"]==gerber for k in ("top","bottom","usb")),
+            "badge images or CAM source differ")
+    layout = read(ROOT/"evidence/badge-layout.json")
+    assembly = recorded["assembly"]
+    dc_screen = recorded["dc_screen"]
+    require(layout["pcb_sha256"]==recorded["saved_board"]["pcb_sha256"]==cam["pcb"]==assembly["pcb"]==dc_screen["pcb"] and
+            cam["gerber"]==gerber==dc_screen["gerber"] and
+            assembly["placements"]==audit["placements"]==audit["components"] and
+            assembly["bom_rows"]==audit["bom_groups"] and sorted(assembly["mixed"])==audit["smd_flag_review"] and
+            cam["probe"]["physical"]==audit["physical_pads"] and
+            layout["groups_sha256"]==digest(canonical(read(ROOT/"examples/badge-rows.json"))) and
+            (layout["lines"],layout["vias"],layout["components"])==
+            (recorded["native"]["tracks"],recorded["native"]["vias"],audit["components"]),
+            "saved layout and badge evidence differ")
+    quote = cost.compare(read(ROOT/"examples/badge-cost.json"))
+    row, = quote["options"]
+    require(quote["input_sha256"]==recorded["cost"]["input_sha256"] and
+            row["known_subtotal"]==recorded["cost"]["subtotal_usd"] and
+            row["missing"]==recorded["cost"]["missing"] and row["batch"] is None and
+            quote["eligible"]==recorded["cost"]["eligible"]==0 and
+            sum(v["fitted"] for v in row["purchases"].values())==assembly["placements"]*row["built"],
+            "badge price snapshot or missing costs differ")
+    return len(pins)
+
+
 def checked_files(building):
     count = check_source(building)
     files = payload()
@@ -91,28 +133,15 @@ def checked_files(building):
         members = extension()
         require(len(z.namelist())==len(members) and {k:z.read(k) for k in z.namelist()}==members,
                 "extension differs from source")
+        require(digest(canonical({k:digest(v) for k,v in members.items()}))==IMPORTED_MEMBERS,
+                "extension contents differ from the imported version")
     profile = read(ROOT/"examples/bridge.json")
     for case in cases():
         version = freeze(case["text"],fixture(case),profile)[:10]
         card = files["docs/assets/cases/"+case["id"]+"-summary.svg"]
         require(f"v{VERSION} · {version}".encode() in card,"stale case card: "+case["id"])
     scores = {name:replay(ROOT/"evidence"/(name+".json"))["scores"] for name in ("baseline","augmented")}
-    recorded = read(ROOT/"evidence/badge.json")
-    pins = read(ROOT/"examples/badge-pins.json")
-    audit = recorded["offline_audit"]
-    require(digest(files["examples/badge-pins.json"])==audit["input_sha256"]["intent"] and
-            digest(canonical(pins))==audit["pin_map_sha256"] and len(pins)==audit["logical_pins"] and
-            recorded["status"]=="HOLD" and recorded["extension"]["version"]==CONNECTOR_VERSION,
-            "badge case and recorded evidence differ")
-    require(set(recorded["crops"])=={"badge-control","badge-schematic","badge-pcb"} and
-            all(digest(files["docs/assets/cases/"+k+".png"])==v["sha256"]
-                for k,v in recorded["crops"].items()),"badge crops differ")
-    layout = read(ROOT/"evidence/badge-layout.json")
-    require(layout["pcb_sha256"]==recorded["saved_board"]["pcb_sha256"] and
-            layout["groups_sha256"]==digest(canonical(read(ROOT/"examples/badge-rows.json"))) and
-            (layout["lines"],layout["vias"],layout["components"])==
-            (recorded["native"]["tracks"],recorded["native"]["vias"],audit["components"]),
-            "saved layout and badge evidence differ")
+    pin_count = check_showcase(files)
     proposal,views = tidy.documents(read(ROOT/"examples/layout.json"))
     require(proposal["state"]=="candidate-unverified" and files["docs/assets/layout.svg"]==views["comparison.svg"],
             "layout example and illustration differ")
@@ -121,7 +150,7 @@ def checked_files(building):
             "check product tagline and task map")
     calibration = score(read(ROOT/"evidence/routing.json"))
     return files,dict(status="HOLD",version=VERSION,connector_version=CONNECTOR_VERSION,source_files=count,skill_files=len(files),
-                      routing_models=len(calibration),recorded_case_pins=len(pins),
+                      routing_models=len(calibration),recorded_case_pins=pin_count,
                       local_links=check_links(files),extension_sha256=digest(files[EXTENSION]),
                       suite_sha256=suite_id(),stored_scores=scores,inference="NOT_RUN",native_eda="NOT_RUN")
 

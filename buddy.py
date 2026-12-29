@@ -10,7 +10,7 @@ import sys
 import tempfile
 import zipfile
 
-from superbuddy import VERSION, dc, delivery, intake, layout, routing, tidy
+from superbuddy import VERSION, cost, dc, delivery, intake, layout, routing, tidy
 from superbuddy.bridge import listen, observe, pack
 from superbuddy.common import ROOT, digest, new_output, read, require, write
 from superbuddy.evaluation import augmentation, cases, curate, evaluate, fixture, replay
@@ -54,12 +54,14 @@ def selfcheck():
         routing.score(read(ROOT/"evidence/routing.json"))
         require(dc.screen(read(ROOT/"examples/distribution.json"))["findings"]==["GND/return: VIA_PEAK_LIMIT"],
                 "DC regression failed")
+        require(cost.compare(read(ROOT/"examples/cost.json"))["lowest_eligible"]==["one-side"],
+                "batch cost regression failed")
         trial = tidy.run(read(ROOT/"examples/layout.json"),base/"layout")
         check = tidy.verify(base/"layout",trial["receipt_sha256"])
         require(check["after"]["length_mm"]<check["before"]["length_mm"] and
                 check["after"]["bends"]<check["before"]["bends"],"layout regression failed")
     return dict(status="HOLD",version=VERSION,protocol=intake.PROTOCOL,fixtures="PASS",archive="PASS",
-                project_plan="PASS",routing_replay="PASS",layout_replay="PASS",
+                project_plan="PASS",routing_replay="PASS",layout_replay="PASS",cost_screen="PASS",
                 scope="plan-only local checks; no inference, client or factory",capabilities=capabilities)
 
 
@@ -78,6 +80,7 @@ def parser():
     project.add_argument("--runner",type=Path)
     project.add_argument("--calibration",type=Path,help="本机分流校准记录，默认匹配随包实测记录")
     project.add_argument("--dc",type=Path,help="同版供电与回流路径数据，随工作单保存和复算")
+    project.add_argument("--cost",type=Path,help="同批次同交付口径的成本输入，随工作单保存和复算")
     project.add_argument("--out",type=Path,required=True)
     choices.add_parser("demo",help="离线跑一份通用项目工作单").add_argument("--out",type=Path,required=True)
     calibrate = choices.add_parser("calibrate",help="同题实测本机模型的三种任务分流提示")
@@ -88,6 +91,9 @@ def parser():
     scores.add_argument("file",nargs="?",type=Path,default=ROOT/"evidence/routing.json")
     power = choices.add_parser("dc",help="复算供电和回流压降、损耗、接触和过孔余量")
     power.add_argument("file",type=Path)
+    pricing = choices.add_parser("cost",help="比较满足约束的整批成本与每件合格交付成本，不联网或询价")
+    pricing.add_argument("file",type=Path)
+    pricing.add_argument("--out",type=Path,help="另存到新 JSON 文件")
     inspect = choices.add_parser("inspect-layout",help="只读统计保存的 .epcb2 文件中的摆件、走线和过孔")
     inspect.add_argument("file",type=Path)
     inspect.add_argument("--groups",type=Path,help="明确的器件阵列和间距基准")
@@ -157,6 +163,11 @@ def execute(a):
         return dict(status="HOLD",scores=routing.score(read(a.file)),inference="NOT_RUN")
     if a.cmd=="dc":
         return dc.screen(read(a.file))
+    if a.cmd=="cost":
+        result = cost.compare(read(a.file))
+        if a.out:
+            write(new_output(a.out),result)
+        return result
     if a.cmd=="inspect-layout":
         result = layout.inspect(a.file,read(a.groups) if a.groups else None,a.short_mm)
         if a.out:
@@ -198,7 +209,8 @@ def execute(a):
             report = intake.verify(a.folder,a.receipt,a.baseline)
             if a.cmd=="context":
                 return {k:report[k] for k in ("status","revision","next","tasks","review_first","missing",
-                                               "conflicts","dc_screen","dc_findings","baseline_check") if k in report}
+                                               "conflicts","dc_screen","dc_findings","cost_screen","cost_findings",
+                                               "lowest_eligible","baseline_check") if k in report}
             return report
         report = verify(a.folder,a.receipt,a.baseline)
         result = report if a.cmd=="verify" else compact(a.folder,report,a.baseline)
@@ -227,7 +239,7 @@ def execute(a):
             model = routing.local_proposal(a.text,a.runner,a.model,
                     a.calibration or ROOT/"evidence/routing.json") if a.model else None
             result = intake.run(a.text,out,project=a.project,proposals=proposals,model=model,dc=read(a.dc) if a.dc else None,
-                                baseline=a.baseline,receipt=a.receipt)
+                                cost=read(a.cost) if a.cost else None,baseline=a.baseline,receipt=a.receipt)
             checked = intake.verify(out,result["receipt_sha256"],a.baseline)
             return dict(checked,receipt_sha256=result["receipt_sha256"],read_first="REVIEW_HOLD.md")
     editable = not a.plan_only
@@ -263,8 +275,8 @@ def main():
         args = parser().parse_args()
         report = execute(args)
         print(json.dumps(report,ensure_ascii=False,allow_nan=False,indent=2))
-        if (report.get("conflicts") or report.get("dc_findings") or
-                (args.cmd in ("dc","audit","observe","listen") and report.get("findings")) or
+        if (report.get("conflicts") or report.get("dc_findings") or report.get("cost_findings") or
+                (args.cmd in ("dc","cost","audit","observe","listen") and report.get("findings")) or
                 any(t["passed"]!=t["total"] for t in report.get("tests",[]))):
             return 1
         return 0

@@ -1,0 +1,41 @@
+{
+  "protocol": "superbuddy/cost/1",
+  "basis": "Synthetic controller, same enclosure, interfaces and test plan. Batch fees, zero means included or not applicable. No resale credit.",
+  "currency": "CNY",
+  "as_of": "2026-01-15",
+  "mode": "estimate",
+  "required_good": 20,
+  "limits": {"batch": "450", "per_good": "22.50"},
+  "options": [
+    {
+      "id": "two-side",
+      "revision": "rev-A",
+      "source": "Synthetic: two-layer PCB, double-sided assembly; engineering included.",
+      "priced": "2026-01-15",
+      "valid_until": null,
+      "gates": {"function":"pass","safety":"pass","electrical":"pass","mechanical":"pass","production":"pass","supply":"pass"},
+      "built": 21,
+      "yield_bp": 9600,
+      "fees": {"pcb":"35","setup":"90","assembly":"65","test":"20","rework":"8","freight":"12","tax":"0","engineering":"0"},
+      "bom": [
+        {"sku":"control","each":1,"extra":1,"moq":1,"multiple":1,"unit":"6"},
+        {"sku":"sensor","each":2,"extra":2,"moq":50,"multiple":10,"unit":"0.8"}
+      ]
+    },
+    {
+      "id": "one-side",
+      "revision": "rev-B",
+      "source": "Synthetic: four-layer PCB, single-sided assembly; engineering included.",
+      "priced": "2026-01-15",
+      "valid_until": null,
+      "gates": {"function":"pass","safety":"pass","electrical":"pass","mechanical":"pass","production":"pass","supply":"pass"},
+      "built": 21,
+      "yield_bp": 9600,
+      "fees": {"pcb":"75","setup":"55","assembly":"40","test":"20","rework":"8","freight":"12","tax":"0","engineering":"0"},
+      "bom": [
+        {"sku":"control","each":1,"extra":1,"moq":1,"multiple":1,"unit":"6"},
+        {"sku":"sensor","each":2,"extra":2,"moq":50,"multiple":10,"unit":"0.8"}
+      ]
+    }
+  ]
+}

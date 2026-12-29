@@ -100,6 +100,27 @@ class ExportTests(unittest.TestCase):
         self.files["pnp"].write_text(f"{header},Supplier Part,Manufacturer Part\n{row},C123,cap\n",encoding="utf8")
         self.assertEqual(delivery.audit(**self.files,layers=4)["placements"],1)
 
+    def test_supplier_suffix_needs_both_netlists_and_exact_bom_identifiers(self):
+        header,row = self.files["pnp"].read_text(encoding="utf8").splitlines()
+        for name,sch,pcb in (("cap_C123",None,None),("cap_C123","cap_C123",None),
+                             ("cap_C123","cap_C123","cap_C321"),("cap_C321","cap_C321","cap_C321"),
+                             ("other_C123","other_C123","other_C123"),("cap_C123","cap_C123","cap_C123")):
+            with self.subTest(name=name,sch=sch,pcb=pcb):
+                for role,device in (("sch",sch),("pcb",pcb)):
+                    part = read(self.files[role])
+                    if device:
+                        part["components"]["c1"]["props"]["DeviceName"] = device
+                    self.files[role].write_bytes(canonical(part))
+                placed = row.replace(",cap,",","+name+",")
+                self.files["pnp"].write_text(f"{header},SMD\n{placed},No\n",encoding="utf8")
+                if name==sch==pcb=="cap_C123":
+                    result = delivery.audit(**self.files,layers=4)
+                    self.assertEqual(result["supplier_qualified_devices"],["C1"])
+                    self.assertEqual(result["smd_flag_review"],["C1"])
+                else:
+                    with self.assertRaisesRegex(ValueError,"(component|placement).*C1"):
+                        delivery.audit(**self.files,layers=4)
+
     def test_physical_duplicates_and_transforms_are_checked(self):
         original = read(self.files["board"])
         moved = dict(original,C1=dict(original["C1"],x=101))
@@ -110,3 +131,11 @@ class ExportTests(unittest.TestCase):
         self.files["board"].write_bytes(canonical(original))
         with self.assertRaisesRegex(ValueError,"duplicate pad"):
             delivery.audit(**self.files,layers=4)
+
+    def test_matching_anchor_does_not_prove_pickup_centre(self):
+        original = self.files["pnp"].read_text(encoding="utf8")
+        for mid,expected in (("2.540",[]),("3.54",["PICKUP_CENTER_REVIEW:C1"])):
+            with self.subTest(mid=mid):
+                altered = original.replace("-5.08mm,2.54mm,",f"-5.08mm,{mid}mm,")
+                self.files["pnp"].write_text(altered,encoding="utf8")
+                self.assertEqual(delivery.audit(**self.files,layers=4)["findings"],expected)

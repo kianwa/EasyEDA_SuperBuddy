@@ -29,6 +29,8 @@ def netlist(blob,schematic):
                     ("Unique ID","Device","Footprint","FootprintName","Supplier Part","Manufacturer Part")}
         require(re.fullmatch(r"C\d+",identity["Supplier Part"]),"missing C number: "+ref)
         identity["Value"] = props.get("Value","")
+        if "DeviceName" in props:
+            identity["DeviceName"] = label(props["DeviceName"],"device name at "+ref)
         refs[ref] = identity
         mapping = item["pinInfoMap"]
         require(isinstance(mapping,dict) and mapping,"empty pin map: "+ref)
@@ -67,9 +69,17 @@ def order_data(bom,pnp,parts):
     equal({ref:(p["Supplier Part"],p["Manufacturer Part"],p["FootprintName"],p["Value"])
            for ref,p in parts.items()},orders,"BOM")
     placement = unique((r["Designator"],r) for r in table(pnp))
-    equal({ref:order[1:] for ref,order in orders.items()},
-          {ref:(p["Device"],p["Footprint"],p["Value"]) for ref,p in placement.items()},"placement")
+    equal({ref:order[2:] for ref,order in orders.items()},
+          {ref:(p["Footprint"],p["Value"]) for ref,p in placement.items()},"placement")
+    qualified = []
     for ref,p in placement.items():
+        part = parts[ref]
+        mpn = part["Manufacturer Part"]
+        if p["Device"]!=mpn:
+            # Pro can export a disambiguated library name. Never strip an arbitrary suffix.
+            require(p["Device"]==part.get("DeviceName")==mpn+"_"+part["Supplier Part"],
+                    "placement Device mismatch: "+ref)
+            qualified.append(ref)
         for field in ("Supplier Part","Manufacturer Part"):
             if field in p:
                 require(p[field]==parts[ref][field],f"placement {field} mismatch: {ref}")
@@ -78,7 +88,7 @@ def order_data(bom,pnp,parts):
         for axis in ("Ref X","Ref Y","Mid X","Mid Y"):
             require(p[axis].endswith("mm"),"export placement in mm")
             number(float(p[axis][:-2]),-1e5,1e5)
-    return len(groups),placement
+    return len(groups),placement,sorted(qualified)
 
 
 def compare_geometry(board,placement,pins):
@@ -144,7 +154,9 @@ def audit(sch,pcb,bom,pnp,gerber,layers,*,pins=None,board=None):
     if pins is not None:
         equal(expected,parse(blobs["intent"]),"design intent")
     empty = sum(not x for x in expected.values())
-    groups,positions = order_data(blobs["bom"],blobs["placement"],parts)
+    groups,positions,qualified = order_data(blobs["bom"],blobs["placement"],parts)
+    assembly_review = (sorted(ref for ref,p in positions.items() if p["SMD"]!="Yes")
+                       if "SMD" in next(iter(positions.values())) else "NOT_RUN")
     pads = compare_geometry(parse(blobs["readback"]),positions,actual) if board is not None else None
     package = copper_files(blobs["gerber"],layers)
     hashes = {key:digest(value) for key,value in blobs.items()}
@@ -155,8 +167,14 @@ def audit(sch,pcb,bom,pnp,gerber,layers,*,pins=None,board=None):
             findings.append("UNCLASSIFIED_EMPTY_PINS")
     if board is None:
         findings.append("PHYSICAL_PADS_AND_TRANSFORMS_NOT_CHECKED")
+    # A footprint anchor can legitimately differ from its pick-up centre. The
+    # board snapshot proves the anchor, not an independent offset in the CPL.
+    for ref,p in sorted(positions.items()):
+        if any(float(p["Mid "+axis][:-2])!=float(p["Ref "+axis][:-2]) for axis in "XY"):
+            findings.append("PICKUP_CENTER_REVIEW:"+ref)
     return dict(status="HOLD",scope="offline export consistency only",input_sha256=hashes,
                 pin_map_sha256=digest(canonical(expected)),components=len(items),logical_pins=len(expected),
                 empty_pins=empty,nets=len(set(expected.values())-{""}),intent="MATCH" if pins else "NOT_RUN",
                 physical_pads=pads,bom_groups=groups,placements=len(positions),gerber=package,
+                supplier_qualified_devices=qualified,smd_flag_review=assembly_review,
                 findings=findings,native_checks="NOT_RUN",stock="NOT_RUN",factory="NOT_RUN",bench="NOT_RUN")

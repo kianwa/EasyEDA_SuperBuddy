@@ -1,12 +1,12 @@
 {
   "status": "HOLD",
   "scope": "saved PCB, LINE and VIA statistics only; no connectivity or clearance proof",
-  "pcb_sha256": "4143f0b46662f81b84b7d3b8faa940bd97a0c804ef83ec983b3baa8cbcbb4328",
-  "groups_sha256": "fa6aa5d87cefd02266f4104e814d80827796a8bf1565f21102a838a4d6755af8",
-  "components": 294,
+  "pcb_sha256": "bce679ce86a6174619691d30916c42ed121b99372626578286d56179a0ba9988",
+  "groups_sha256": "6b887411600dd1e4d98675bf28a2fcb8e5ac409fcc6e4d3b28838018e575cfde",
+  "components": 329,
   "arrays": [
     {
-      "first": "LED1",
+      "first": "L1",
       "count": 32,
       "axis": "x",
       "max_offset_mm": 0.0,
@@ -16,7 +16,7 @@
       "poses": 1
     },
     {
-      "first": "LED33",
+      "first": "L33",
       "count": 32,
       "axis": "x",
       "max_offset_mm": 0.0,
@@ -26,7 +26,7 @@
       "poses": 1
     },
     {
-      "first": "LED65",
+      "first": "L65",
       "count": 32,
       "axis": "x",
       "max_offset_mm": 0.0,
@@ -36,7 +36,7 @@
       "poses": 1
     },
     {
-      "first": "LED97",
+      "first": "L97",
       "count": 32,
       "axis": "x",
       "max_offset_mm": 0.0,
@@ -46,7 +46,7 @@
       "poses": 1
     },
     {
-      "first": "LED129",
+      "first": "L129",
       "count": 32,
       "axis": "x",
       "max_offset_mm": 0.0,
@@ -56,7 +56,7 @@
       "poses": 1
     },
     {
-      "first": "LED161",
+      "first": "L161",
       "count": 32,
       "axis": "x",
       "max_offset_mm": 0.0,
@@ -66,7 +66,7 @@
       "poses": 1
     },
     {
-      "first": "LED193",
+      "first": "L193",
       "count": 32,
       "axis": "x",
       "max_offset_mm": 0.0,
@@ -76,7 +76,7 @@
       "poses": 1
     },
     {
-      "first": "LED225",
+      "first": "L225",
       "count": 32,
       "axis": "x",
       "max_offset_mm": 0.0,
@@ -88,67 +88,243 @@
   ],
   "enabled_copper_ids": [
     1,
-    2,
-    15,
-    16
+    2
   ],
   "visible_designator_angles": {
-    "0": 294
+    "0": 61,
+    "90": 268
   },
   "hidden_designators": 0,
-  "lines": 997,
-  "length_mm": 3298.610979,
+  "lines": 1362,
+  "length_mm": 4030.485952,
   "by_layer_mm": {
-    "1": 1766.255787,
-    "2": 1532.355192
+    "1": 2230.292137,
+    "2": 1800.193816
   },
   "by_width_mil_length_mm": {
-    "6": 1595.912604,
-    "8": 1019.61718,
-    "10": 683.081196
+    "8": 1709.613171,
+    "9": 338.279452,
+    "10": 1659.021357,
+    "11": 134.421123,
+    "12": 53.896385,
+    "14": 2.54,
+    "16": 4.239557,
+    "18": 44.252994,
+    "20": 9.580777,
+    "22": 50.038,
+    "24": 24.603136
   },
   "short_mm": 0.1,
-  "short_segments": 28,
+  "short_segments": 12,
   "non_octilinear": 0,
-  "vias": 447,
-  "two_line_bends": 406,
-  "right_or_tighter": 14,
+  "vias": 445,
+  "two_line_bends": 523,
+  "right_or_tighter": 15,
   "review_nets": {
     "short": {
-      "3V3": 5,
-      "BOOT0": 2,
-      "BP10": 2,
-      "NRST": 2,
-      "AK0": 1,
-      "AP14": 1,
-      "AP15": 1,
-      "AP4": 1
+      "3V3": 2,
+      "AP1": 1,
+      "A_D": 1,
+      "BG13": 1,
+      "BG6": 1,
+      "BLEED": 1,
+      "BP4": 1,
+      "B_D": 1
     },
     "non_octilinear": {},
     "right_or_tighter": {
-      "3V3": 6,
-      "NRST": 2,
-      "AP3": 1,
-      "BP2": 1,
-      "BP3": 1,
-      "BP5": 1,
-      "GND": 1,
-      "SCL2": 1
+      "GND": 3,
+      "3V3": 2,
+      "DP": 2,
+      "VLED": 2,
+      "BCLK": 1,
+      "BDIN": 1,
+      "DISP_EN": 1,
+      "DM": 1
     },
     "vias": {
-      "GND": 37,
-      "BK3": 21,
-      "AK2": 19,
-      "AK3": 19,
-      "AK4": 19,
-      "AK5": 19,
-      "BK1": 19,
-      "BK6": 19
+      "GND": 58,
+      "AG3": 13,
+      "3V3": 12,
+      "AG2": 11,
+      "AG4": 11,
+      "BG1": 11,
+      "AG1": 10,
+      "AG12": 9
     }
+  },
+  "first_64_per_kind": {
+    "short": [
+      {
+        "net": "3V3",
+        "layer": 1,
+        "x_mm": 47.3964,
+        "y_mm": -37.5412
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "x_mm": 42.164,
+        "y_mm": -49.1236
+      },
+      {
+        "net": "CC2",
+        "layer": 1,
+        "x_mm": 55.7784,
+        "y_mm": -56.9468
+      },
+      {
+        "net": "BLEED",
+        "layer": 1,
+        "x_mm": 57.2008,
+        "y_mm": -54.6608
+      },
+      {
+        "net": "VLED",
+        "layer": 1,
+        "x_mm": 58.0644,
+        "y_mm": -54.0512
+      },
+      {
+        "net": "NRST",
+        "layer": 1,
+        "x_mm": 42.5196,
+        "y_mm": -38.608
+      },
+      {
+        "net": "A_D",
+        "layer": 1,
+        "x_mm": 13.8684,
+        "y_mm": -49.8348
+      },
+      {
+        "net": "B_D",
+        "layer": 1,
+        "x_mm": 67.7164,
+        "y_mm": -49.8348
+      },
+      {
+        "net": "AP1",
+        "layer": 1,
+        "x_mm": 26.162,
+        "y_mm": -47.7012
+      },
+      {
+        "net": "BG6",
+        "layer": 2,
+        "x_mm": 79.6544,
+        "y_mm": -30.2768
+      },
+      {
+        "net": "BP4",
+        "layer": 2,
+        "x_mm": 81.7372,
+        "y_mm": -28.4988
+      },
+      {
+        "net": "BG13",
+        "layer": 2,
+        "x_mm": 59.1312,
+        "y_mm": -30.3276
+      }
+    ],
+    "non_octilinear": [],
+    "right_or_tighter": [
+      {
+        "net": "DM",
+        "layer": 1,
+        "x_mm": 50.038,
+        "y_mm": -56.4388
+      },
+      {
+        "net": "DP",
+        "layer": 1,
+        "x_mm": 49.53,
+        "y_mm": -58.3692
+      },
+      {
+        "net": "DP",
+        "layer": 1,
+        "x_mm": 50.546,
+        "y_mm": -58.3692
+      },
+      {
+        "net": "HSE_OUT",
+        "layer": 1,
+        "x_mm": 48.1584,
+        "y_mm": -34.3916
+      },
+      {
+        "net": "VLED",
+        "layer": 1,
+        "x_mm": 29.972,
+        "y_mm": -31.242
+      },
+      {
+        "net": "VLED",
+        "layer": 1,
+        "x_mm": 80.01,
+        "y_mm": -31.242
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "x_mm": 42.672,
+        "y_mm": -52.578
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "x_mm": 42.0116,
+        "y_mm": -39.878
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "x_mm": 31.2928,
+        "y_mm": -34.798
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "x_mm": 81.8388,
+        "y_mm": -34.798
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "x_mm": 42.164,
+        "y_mm": -44.6532
+      },
+      {
+        "net": "BCLK",
+        "layer": 1,
+        "x_mm": 72.898,
+        "y_mm": -51.816
+      },
+      {
+        "net": "BDIN",
+        "layer": 1,
+        "x_mm": 67.564,
+        "y_mm": -51.816
+      },
+      {
+        "net": "NRST",
+        "layer": 1,
+        "x_mm": 44.0944,
+        "y_mm": -36.576
+      },
+      {
+        "net": "DISP_EN",
+        "layer": 1,
+        "x_mm": 62.5856,
+        "y_mm": -50.292
+      }
+    ]
   },
   "coverage": {
     "empty_records": {
-      "LINE": 46
+      "LINE": 127
     },
     "other_records": {
       "META": 1,
@@ -162,15 +338,15 @@
       "D3_ATTRIBUTE": 1,
       "PREFERENCE": 1,
       "PANELIZE": 1,
-      "NET": 75,
-      "PAD_NET": 719,
-      "POLY": 1,
-      "POUR": 2,
-      "POURED": 2
+      "NET": 99,
+      "PAD_NET": 801,
+      "POLY": 272,
+      "POUR": 5,
+      "POURED": 5,
+      "STRING": 14
     }
   },
   "native_drc": "NOT_RUN",
   "silk_clearance": "NOT_RUN",
-  "write_authority": "none",
-  "coordinates": "omitted from public excerpt"
+  "write_authority": "none"
 }

@@ -1,0 +1,227 @@
+{
+  "protocol": "superbuddy/cost/1",
+  "currency": "USD",
+  "as_of": "2026-12-29",
+  "mode": "estimate",
+  "basis": "5 fitted sets only; MOQ=step=1 and zero extras for illustration, not quoted procurement terms",
+  "required_good": 5,
+  "limits": {
+    "batch": null,
+    "per_good": null
+  },
+  "options": [
+    {
+      "id": "badge_2L",
+      "revision": "R271-bce679ce",
+      "source": "prices.csv + listings.json; fitted quantities only",
+      "priced": "2026-12-29",
+      "valid_until": null,
+      "built": 5,
+      "yield_bp": null,
+      "bom": [
+        {
+          "sku": "C23630",
+          "each": 4,
+          "unit": "0.0082",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C15195",
+          "each": 1,
+          "unit": "0.0024",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C1525",
+          "each": 11,
+          "unit": "0.0021",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C23742",
+          "each": 2,
+          "unit": "0.1999",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C1562",
+          "each": 2,
+          "unit": "0.0016",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C153721",
+          "each": 2,
+          "unit": "0.0332",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C135339",
+          "each": 1,
+          "unit": "0.0492",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C2765186",
+          "each": 1,
+          "unit": "0.0733",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C41417361",
+          "each": 1,
+          "unit": "0.053",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C2286",
+          "each": 256,
+          "unit": "0.0059",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C20917",
+          "each": 4,
+          "unit": "0.0783",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C25905",
+          "each": 2,
+          "unit": "0.0008",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C25744",
+          "each": 10,
+          "unit": "0.0009",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C23228",
+          "each": 17,
+          "unit": "0.0018",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C25900",
+          "each": 4,
+          "unit": "0.001",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C720477",
+          "each": 3,
+          "unit": "0.0504",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C3001172",
+          "each": 1,
+          "unit": "0.8808",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C5337152",
+          "each": 2,
+          "unit": "0.2097",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C82942",
+          "each": 1,
+          "unit": "0.054",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C967633",
+          "each": 1,
+          "unit": "1.3171",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C2681320",
+          "each": 1,
+          "unit": "0.3666",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C7519",
+          "each": 1,
+          "unit": "0.1664",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        },
+        {
+          "sku": "C9002",
+          "each": 1,
+          "unit": "0.0938",
+          "extra": 0,
+          "moq": 1,
+          "multiple": 1
+        }
+      ],
+      "gates": {
+        "function": "unknown",
+        "safety": "unknown",
+        "electrical": "unknown",
+        "mechanical": "unknown",
+        "production": "unknown",
+        "supply": "unknown"
+      },
+      "fees": {
+        "pcb": null,
+        "setup": null,
+        "assembly": null,
+        "test": null,
+        "rework": null,
+        "freight": null,
+        "tax": null,
+        "engineering": null
+      }
+    }
+  ]
+}

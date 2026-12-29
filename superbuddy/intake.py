@@ -5,6 +5,7 @@ import re
 
 from . import VERSION
 from .common import canonical, digest, inventory, publish, read, require, schema, write
+from .cost import compare
 from .dc import screen
 from .routing import ROUTES, hints, replay_proposal, route
 
@@ -20,7 +21,9 @@ QUESTIONS = {
     "layout":"哪些器件、走线和回流面必须保留？有同版布局、规则和允许调整的清单吗？",
     "environment":"使用环境、工作温度范围和散热条件是什么？",
     "protection":"发生故障时要禁止哪些行为？需要怎样的独立保护或关断？",
-    "process":"板厂与装配工艺、批量和成本有哪些限制？",
+    "process":"板厂与装配工艺有哪些限制？",
+    "quantity":"这次要交付多少件合格品？打样与后续批量分开算。",
+    "budget":"有整批或单件预算吗？请区分硬上限与目标，注明币种、税运和测试范围；没有上限也可说明。",
     "firmware":"哪些引脚、时钟、存储或其他固件资源已占用或必须保留？",
     "evidence":"有哪些同版手册、工程、测试记录或其他可核对的资料？",
     "acceptance":"拿什么测、在哪些工况测？失败后必须保持什么状态？",
@@ -33,6 +36,7 @@ QUESTIONS = {
 STAGES = (
     ("requirements","用途、硬约束、风险与验收方法"),
     ("architecture","模块、电源树、接口和故障边界"),
+    ("cost","同功能、同批量、同验收口径的总成本；复核工艺、良率、报价时效和超限项"),
     ("parts","料号、手册版本、引脚、封装与可获得性"),
     ("schematic","逐脚意图、显式 NC、外围直连和原生检查"),
     ("layout","用户固定件、板框孔槽、功能分区、回路、分组基准和扇出通道"),
@@ -58,7 +62,7 @@ def previous(report):
 
 
 def plan(seed):
-    schema(seed,"protocol version text project proposals model prior dc")
+    schema(seed,"protocol version text project proposals model prior dc cost")
     require(seed["protocol"]==PROTOCOL and seed["version"]==VERSION,"plan version changed")
     text,project = seed["text"],seed["project"]
     request = brief(text)
@@ -86,12 +90,17 @@ def plan(seed):
     dc = screen(seed["dc"]) if seed["dc"] is not None else None
     if dc:
         tasks.append("A04")
+    cost = compare(seed["cost"]) if seed["cost"] is not None else None
+    if cost:
+        tasks.append("A06")
     if not tasks:
         tasks.append("A01")
     model = dict(evidence="NOT_RUN",mode="host" if seed["proposals"] else "no-inference")
     review = []
     if dc and dc["findings"]:
         review.append("A04")
+    if cost and cost["findings"]:
+        review.append("A06")
     if prior:
         review.extend(prior["review_first"])
         tasks.extend(prior["tasks"])
@@ -116,14 +125,20 @@ def plan(seed):
                    "process","firmware","evidence","acceptance"]
     elif not focus:
         general = ["use","evidence","acceptance"]
-    topics = dict.fromkeys([*sorted(disputes),*focus,*general])
+    pricing = bool(re.search(r"成本|降本|省钱|造价|报价|单价|经费|预算.{0,15}[元¥￥$]|便宜|\bcosts?\b|\bbudget\b",text,re.I))
+    money = ["quantity","budget"] if not cost and (pricing or focus_tasks & {"A01","A02","A06","A08","A11"}) else []
+    topics = dict.fromkeys([*sorted(disputes),*focus,*general,*money])
     missing = [k for k in topics if k not in quotes]
     question = QUESTIONS[missing[0]] if missing else "请核对摘录的范围、矛盾和来源，再冻结本版约束。"
     if dc and dc["findings"]:
         question = "先复核供回路径和限值依据："+", ".join(dc["findings"])
-    return dict(status="HOLD",state="review" if not missing else "clarify",version=VERSION,
+    elif cost and cost["findings"]:
+        question = "没有可比的合格方案。先查 cost.json 的 issues、缺价与超限项，不删保护或放宽验收。"
+    return dict(status="HOLD",state="clarify" if missing or (cost and cost["findings"]) else "review",version=VERSION,
                 protocol=PROTOCOL,project=project,revision=digest(canonical(seed)),
                 dc_findings=dc["findings"] if dc else [],dc_screen="offline-verified" if dc else "NOT_RUN",
+                cost_screen="offline-verified" if cost else "NOT_RUN",cost_findings=cost["findings"] if cost else [],
+                lowest_eligible=cost["lowest_eligible"] if cost else [],
                 request_sha256=request["request_sha256"],tasks=tasks,review_first=review,
                 quote_candidates=quotes,conflicts=sorted(disputes),missing=missing,next=question,
                 model=model,editable=False,write_authority="none",release="blocked",
@@ -152,6 +167,18 @@ def documents(seed,report):
         rows.extend(["","本版保留前版复核范围，但不沿用旧参数、检查结论或写入授权。"])
     if seed["dc"] is not None:
         rows.extend(["","供回直流初筛见 `dc.json`，只依据声明的几何和工况；不代替实际铺铜或热测试。"])
+    if seed["cost"] is not None or set(priority)&{"A01","A02","A03","A06","A08","A11","T01"} or "budget" in report["missing"]:
+        rows.extend(["","## 成本复核","",
+                     "先守住功能、安全、供回、机械、制造与供货条件。按 docs/cost.md 分别比较首批和量产的合格交付成本。",
+                     "层数少、料价低未必整批省钱。核对报价时效、备料余量、贴装面、测试和返工。未报价不按零计。"])
+    if seed["cost"] is not None:
+        cost = compare(seed["cost"])
+        rows.extend(["",f"按声明输入复算（{cost['mode']}，{cost['currency']}，交付 {cost['required_good']} 件）。见 `cost.json`："])
+        for r in cost["options"]:
+            rows.append(f"    {r['id']}：整批 {r['batch'] or '未知'}，每件 {r['per_required_good'] or '未知'}；"+
+                        ("、".join(r["issues"]) or "在所报范围内"))
+        rows.append("    可比方案中成本最低："+("、".join(cost["lowest_eligible"]) or "不足两案，不排名"))
+        rows.append("报价与门槛均须独立核实，复算不证明符合原话或可制造。")
     if "A03" in priority:
         rows.extend(["","## 摆件与走线复核","",
                      "- 先按功能流、实际脚位和回流划分区域，保留固定件、机械通道、隔离带和关键回路。",
@@ -163,14 +190,14 @@ def documents(seed,report):
     return order,"\n".join(rows)
 
 
-def run(text,out,*,project="unbound",proposals=(),model=None,dc=None,baseline=None,receipt=None):
+def run(text,out,*,project="unbound",proposals=(),model=None,dc=None,cost=None,baseline=None,receipt=None):
     require(bool(baseline)==bool(receipt),"baseline and independent receipt required together")
     prior = None
     if baseline:
         prior = previous(verify(baseline,receipt))
         prior["receipt_sha256"] = receipt
     seed = dict(protocol=PROTOCOL,version=VERSION,text=text,project=project,proposals=list(proposals),
-                model=model,prior=prior,dc=dc)
+                model=model,prior=prior,dc=dc,cost=cost)
     require(len(canonical(seed))<=256*1024 and len(seed["proposals"])<=8,"intake too large")
     report = plan(seed)
 
@@ -180,6 +207,8 @@ def run(text,out,*,project="unbound",proposals=(),model=None,dc=None,baseline=No
         write(folder/"workflow.json",workflow)
         if dc is not None:
             write(folder/"dc.json",screen(dc))
+        if cost is not None:
+            write(folder/"cost.json",compare(cost))
         (folder/"REVIEW_HOLD.md").write_bytes(note.encode())
         return report
 
@@ -198,6 +227,9 @@ def verify(folder,receipt,baseline=None):
     if seed["dc"] is not None:
         allowed.add("dc.json")
         require(canonical(read(root/"dc.json"))==canonical(screen(seed["dc"])),"DC replay differs")
+    if seed["cost"] is not None:
+        allowed.add("cost.json")
+        require(canonical(read(root/"cost.json"))==canonical(compare(seed["cost"])),"cost replay differs")
     require(set(files)==allowed and
             actual["status"]=="HOLD" and actual["files"]==files,"changed plan files")
     report = plan(seed)

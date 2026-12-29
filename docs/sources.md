@@ -16,7 +16,7 @@
 ## 图和吉祥物
 
 - [局部摆件对比图](assets/layout.svg)由 [tidy_view.py](../superbuddy/tidy_view.py) 根据[合成窗口](../examples/layout.json)和本机选出的几何绘制，打包时重算。布局方法参考 [TI 高速接口指南 §2.4](https://www.ti.com/lit/an/spraar7j/spraar7j.pdf)、[ADI AN-136 开关电源热回路](https://www.analog.com/en/resources/app-notes/an-136.html)、[JLCPCB 位号可读性](https://jlcpcb.com/blog/pcb-reference-designators)和[阻焊开窗与丝印](https://jlcpcb.com/blog/character-design-specifications)。仅引用设计原理，不转载图文；实际间距及叠层须取本项目规则。
-- 徽章三张图裁自独立练习的原生画布，裁切区域、源图和成图摘要在[徽章记录](../evidence/badge.json)。直流对比图读取[合成输入](../examples/distribution.json)重算；框架图仅说明工作方式。内部回归的 `preview/*.svg` 由 [picture.py](../superbuddy/picture.py) 按数据绘制。
+- R271 的原理图、电源局部和 PCB 图裁自同版原生画布。另两面制造图及 J1 钢网图由同一份 Gerber 与钻孔文件绘制，底面按实物方向水平翻转，颜色用于区分材料。源图、成图摘要和查看范围见[徽章记录](../evidence/badge.json)，不分发厂商手册原图。直流对比图读取[合成输入](../examples/distribution.json)重算；框架图仅说明工作方式。内部回归的 `preview/*.svg` 由 [picture.py](../superbuddy/picture.py) 按数据绘制。
 - [黄色水豚矢量母版](assets/logo.svg) 为本项目绘制。耳机上的折线与两个焊盘组成闪电。没有引入第三方角色图、贴纸或商标，也不代表获任何品牌授权。
 - 在源码仓库运行 `python -B scripts/brand.py` 可从同一 SVG 导出 [1024 像素透明图](assets/logo.png)、512 像素扩展图标、[横幅](assets/store-banner.jpg) 和 GitHub 社交图 `docs/assets/social-preview.png`。加 `--keep-logo` 沿用现有图标，只重绘宣传图、直流图和徽标。仅维护者重新渲染时需要 Pillow、本地 Chromium 和 Noto Sans SC（SIL OFL 1.1）；可传 `--browser`、`--font` 指定路径。字体文件不随仓库分发，部署 Skill 不运行此脚本。
 

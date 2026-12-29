@@ -69,6 +69,10 @@ python -B buddy.py run "核对六层板的叠层、阻抗和回流" --project re
 
 </details>
 
+## 官方 CLI 兼容性
+
+在桌面版执行设计前，运行 `python -B official_cli.py --online` 对照[官方指南与本机接口](docs/official-cli.md)。只查官网和本机帮助、桥接状态，不打开项目。无需安装客户端时，用 `--online --docs-only` 单查文档更新。
+
 ## 跨助手接力
 
 在 Devin 做完选型，换 Claude Code 复核，再用 Codex 继续。三个助手指向同一项目工作目录，用 [项目记忆](docs/memory.md) 读取目标、决策依据、未解决问题和下一步。已跟踪的文件变化会提示复查；旧会话不能覆盖新进度。数据保存在本地，不需要云服务。

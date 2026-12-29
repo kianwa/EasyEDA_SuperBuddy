@@ -1,5 +1,19 @@
 # 任务大厅
 
+**[完整 200 项任务卡](tasks.md)** 覆盖 23 项能力。下方保留首批 18 项详解，计入总数。让助手在完整源码根执行：
+
+```bash
+python -B -X utf8 taskboard.py --capability A04 --env 离线
+python -B -X utf8 taskboard.py --id P02
+python -B -X utf8 taskboard.py --next --env 离线 --exclude D01 D02
+```
+
+`--exclude` 填已完成、有人认领或本轮不适用的编号。助手读取 JSON，先查重，再按卡片构造输入、执行专项测试并记录实际值。不会自动运行任务文本。`--id T01` 是旧记忆任务，`--capability T01` 是叠层方向。
+
+## 无合适任务时
+
+返回 `TRIAGE`、任务重复或没有开发环境时，改做巡检：先跑全量测试，再从安装、文档链接、样例重放、离线兼容、成本、布局、制造、交接中选一个未覆盖场景。检查一个正常例、一个边界和一个失败例。失败至少复现两次，按页末模板准备 Issue，注明能力编号、版本、期望和实测。已有问题补证据，不重复开单。没有问题交付覆盖记录和剩余盲区，不制造无效 PR。发布前须确认。
+
 [复制贡献提示词](../CONTRIBUTING.md) · [执行与验收](contribution-flow.md) · [长期路线图](roadmap.md)
 
 这里是**候选题库，不是实时认领状态**。编号只用于贡献协作，不是 `buddy.py tasks` 的工程编号。先让 AI 查看[开放问题](https://github.com/kianwa/EasyEDA_SuperBuddy/issues)和[已有 PR](https://github.com/kianwa/EasyEDA_SuperBuddy/pulls)，再读最新代码。已解决就跳过，已有负责人就询问是否需要补充反例，别重复实现。

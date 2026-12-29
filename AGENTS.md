@@ -1,5 +1,7 @@
 # EasyEDA_SuperBuddy
 
+Use `python -B -X utf8 taskboard.py` to read 200 candidates. Filter by capability/environment, deduplicate against main and open work. Fall back to testing and issue drafts when blocked. Follow the per-capability regression contract in docs/contribution-flow.md.
+
 For AI-assisted contributions select one scoped task from docs/contribution-tasks.md or an issue. Follow docs/contribution-flow.md through independent verification and release. Do not treat an offline receipt as authorization to publish.
 
 For code contributions recommend the latest stable Codex or Claude coding model available to the contributor at Medium reasoning or higher. Do not silently change billing or claim unavailable settings.

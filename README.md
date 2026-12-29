@@ -15,7 +15,7 @@
   <a href="#实机案例">双层徽章案例</a> ·
   <a href="#能力地图">能力地图</a> ·
   <a href="#开源共建理念">开源共建</a> ·
-  <a href="docs/contribution-tasks.md">任务大厅</a> ·
+  <a href="docs/contribution-tasks.md">200 项任务大厅</a> ·
   <a href="docs/roadmap.md">开发路线图</a> ·
   <a href="docs/README.md">文档</a>
 </p>
@@ -106,6 +106,8 @@ python -B buddy.py run "核对六层板的叠层、阻抗和回流" --project re
 
 ```text
 请帮我给 https://github.com/kianwa/EasyEDA_SuperBuddy 做一次小贡献。
+在完整源码运行 python -B -X utf8 taskboard.py --next --env 离线，查重后按卡片执行。
+没有合适任务就做边界测试和问题复现，准备 Issue 草稿。逐项对照基线，不允许能力退化。
 代码任务优先用当前可用的最新稳定 Codex 或 Claude 模型，中等或更高推理。不要擅自升级付费服务。
 先读官方 main 的 CONTRIBUTING.md，按“AI 代办流程”执行。从未解决的问题中选一个适合我的离线任务，
 查重、实现、补反例、运行全部检查。用中文向我展示改动和结果，失败不要提交。

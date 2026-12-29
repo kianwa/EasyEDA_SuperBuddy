@@ -13,12 +13,21 @@ PROTOCOL = "superbuddy/contribution/1"
 CHECKS = ["diff", "python", "connector", "package"]
 PYTHON = [sys.executable, "-B", "-X", "utf8"]
 SUITE = """
-import unittest
-suite = unittest.defaultTestLoader.discover('tests')
+import unittest, json, sys
+loader = unittest.defaultTestLoader
+suite = (unittest.TestSuite(loader.discover('tests', pattern=name) for name in sys.argv[1:])
+         if len(sys.argv)>1 else loader.discover('tests'))
+def ids(group):
+    for test in group:
+        if isinstance(test, unittest.TestSuite):
+            yield from ids(test)
+        else:
+            yield test.id()
+names = sorted(ids(suite))
 result = unittest.TextTestRunner().run(suite)
 if not result.wasSuccessful() or result.skipped or result.testsRun < 73:
     raise SystemExit('Incomplete test suite')
-print(result.testsRun)
+print(json.dumps(names))
 """
 
 
@@ -50,12 +59,25 @@ def verify(tree, base):
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("xb") as dest:
                 subprocess.run(["git", "cat-file", "blob", oid], stdout=dest, check=True)
-        count = int(output(*PYTHON, "-c", SUITE, cwd=root))
+        current = json.loads(output(*PYTHON, "-c", SUITE, cwd=root))
         output("node", "tests/connector.cjs", cwd=root)
         report = json.loads(output(*PYTHON, "scripts/pack-skill.py", "--out",
                                    str(root.parent / "build"), cwd=root))
         require(report["status"] == "HOLD" and report["local_links"] > 0, "invalid package report")
-        return count
+        # Replay the parent's tests unchanged against the candidate implementation.
+        modules = []
+        for name in git("ls-tree","-r","--name-only",base,"--","tests").splitlines():
+            target = root / name
+            if target.match("test_*.py"):
+                modules.append(target.name)
+            target.parent.mkdir(parents=True,exist_ok=True)
+            target.write_bytes(subprocess.check_output(["git","show",base+":"+name]))
+        require(modules, "missing baseline tests")
+        previous = json.loads(output(*PYTHON,"-c",SUITE,*modules,cwd=root))
+        output("node","tests/connector.cjs",cwd=root)
+        lost = set(previous)-set(current)
+        require(not lost, "removed regression tests: "+str(sorted(lost)))
+        return len(current),len(previous)
 
 
 def gate(args):
@@ -66,7 +88,7 @@ def gate(args):
     tree = git("rev-parse", "HEAD^{tree}") if review else git("write-tree")
     require(review or tree != git("rev-parse", "HEAD^{tree}"), "nothing staged")
     base = git("rev-parse", args.base or "HEAD^") if review else head
-    count = verify(tree, base)
+    count, retained = verify(tree, base)
     require(git("rev-parse", "HEAD") == head, "HEAD changed")
     if not review:
         require(git("write-tree") == tree, "staged files changed")
@@ -75,7 +97,7 @@ def gate(args):
         head = git("rev-parse","HEAD")
         require(git("rev-parse","HEAD^{tree}") == tree, "commit differs; do not push")
     return dict(protocol=PROTOCOL, commit=None if args.action=="check" else head,
-                tree=tree, checks=CHECKS, tests=count, status="OFFLINE_PASS")
+                tree=tree, checks=CHECKS, tests=count, baseline=base, retained=retained, status="OFFLINE_PASS")
 
 
 def api(endpoint):

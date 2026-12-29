@@ -13,11 +13,9 @@
 <p align="center">
   <a href="#三步开始">安装使用</a> ·
   <a href="#实机案例">双层徽章案例</a> ·
-  <a href="#成本设计">成本设计</a> ·
-  <a href="#摆件与布线">摆件与布线</a> ·
-  <a href="#大电流设计">大电流算例</a> ·
-  <a href="#工作框架">工作框架</a> ·
-  <a href="#能力地图">13 + 10 能力地图</a> ·
+  <a href="#能力地图">能力地图</a> ·
+  <a href="#参与开发">参与开发</a> ·
+  <a href="docs/roadmap.md">开发路线图</a> ·
   <a href="docs/README.md">文档</a>
 </p>
 
@@ -31,6 +29,13 @@
 
 已经有工程也能用。它尤其适合**多层板设计和大电流供电、回流核算**：不仅看线有没有连上，还会追问电流从哪一层回来，过孔和接点有没有成为瓶颈。
 
+**第一次使用？** [三步开始](#三步开始) · [成本设计](#成本设计) · [摆件与布线](#摆件与布线) · [大电流算例](#大电流设计)
+
+**想贡献？** [挑一个小任务](#参与开发) · [理解工作框架](#工作框架) · [提交第一个 PR](CONTRIBUTING.md)
+
+<details>
+<summary>展开 6 个需求示例，看第一步能拿到什么</summary>
+
 | 你手上有什么 | 可以直接这样说 | 先拿到什么 |
 |---|---|---|
 | 一句话想法 | “我要做一枚会显示文字的徽章。” | 需求工作单、关键追问、可比较的方案 |
@@ -40,17 +45,30 @@
 | 电源设计数据 | “把回流、接点和少一个导通孔都算进去。” | 分段电阻、峰值压降、损耗和具体超限点 |
 | 准备交厂的文件 | “查一下图纸、贴片表和制板文件是不是同一版。” | 逐脚与位号差异、文件结构核对、待验证项 |
 
+</details>
+
 ## 三步开始
 
-**1 · 安装到你正在用的 AI 助手。** 在可信的源码或 Skill 解压目录里打开客户端，发送：
+**1 · 复制这段话，发给 Devin、Claude Code 或 Codex。** 点代码框右上角的复制按钮，粘贴到能操作本机文件的 AI 助手聊天框里，不用自己敲命令。
 
-> 请离线安装并自检 EasyEDA_SuperBuddy。只装到当前客户端；遇到已有版本先保留。告诉我哪些功能现在就能用，不要打开或修改 EDA 工程。
+```text
+请帮我安装 EasyEDA_SuperBuddy：https://github.com/kianwa/EasyEDA_SuperBuddy
+从这个仓库下载 main 分支到新的本地目录，先检查安装说明和安装脚本。
+确认 Python 3.10 或更高版本可用后，按说明用 deploy.py --offline 只安装到当前助手。
+如果已有版本，请保留并先问我。安装后运行 doctor 和 selfcheck，用中文告诉我结果和下一步。
+不要打开或修改我的 EDA 工程。
+```
 
-**2 · 重开会话，说出你的目标。** 例如：
+助手不能联网？[点击下载最新版 ZIP](https://github.com/kianwa/EasyEDA_SuperBuddy/archive/refs/heads/main.zip)，解压后用助手打开包含 `deploy.py` 的文件夹，告诉它“请从当前文件夹离线安装 EasyEDA_SuperBuddy，只装到当前助手，保留已有版本并自检”。[查看 GitHub 仓库](https://github.com/kianwa/EasyEDA_SuperBuddy) · [安装帮助](docs/quick-start.md)
 
-> 使用 EasyEDA_SuperBuddy，设计一个电池供电的土壤湿度记录器，通过蓝牙读取，板框 35 x 28 mm。先给我两种方案，指出最影响续航的缺失数据。
+**2 · 安装成功后，新开一个会话。** 复制下面的例子试用，或换成自己的想法：
 
-**3 · 看第一份复核单。** `REVIEW_HOLD.md` 列出原话、当前要确认的问题和下一步证据。`HOLD` 表示待复核。条件确认后，助手才能在你授权的工程中继续画图或改板。**生成工作单不会自动创建 PCB。**
+```text
+使用 EasyEDA_SuperBuddy，帮我做一个电池供电的土壤湿度记录器，手机能通过蓝牙查看数据。
+请先给我两种方案，告诉我最影响续航的因素，并生成第一份需求复核单。
+```
+
+**3 · 查看复核单，回答关键问题。** 请助手打开生成的 `REVIEW_HOLD.md`，核对它是否理解了你的需求。`HOLD` 表示待复核，不是安装失败。**生成工作单不会自动创建 PCB。** 确认条件并授权后，助手才能继续画图或改板。
 
 <details>
 <summary>自己运行命令，或先不安装试一遍</summary>
@@ -69,11 +87,27 @@ python -B buddy.py run "核对六层板的叠层、阻抗和回流" --project re
 
 </details>
 
-## 官方 CLI 兼容性
+## 参与开发
+
+下一步最需要的是把**一次排错变成其他工程也能用的检查**。例如：徽章的 USB-C 插座有 12 个表贴端和 4 个通孔壳脚。只数贴片坐标，可能漏掉外壳焊接。你可以用另一种连接器，验证程序能否识别同类风险。
+
+| 你的方向 | 第一个贡献 | 从哪里看 |
+|---|---|---|
+| 硬件与制造 | 提供脱敏的混装连接器正反例 | [交付核对](superbuddy/delivery.py) |
+| Python 与测试 | 验证证据丢失后，旧会话无法覆盖新进度 | [项目记忆测试](tests/test_memory.py) |
+| EDA 与工具链 | 补充客户端版本差异的离线样本 | [官方接口检查](official_cli.py) |
+
+[贡献指南：本地运行、验收与 PR](CONTRIBUTING.md) · [能力现状、优先级与验证计划](docs/roadmap.md) · [查看 Issues](https://github.com/kianwa/EasyEDA_SuperBuddy/issues)
+
+## 主分支新功能
+
+以下两项请使用 `main` 源码，已有的 v1.3.0 Release 不含这些更新。
+
+### 官方 CLI 兼容性
 
 在桌面版执行设计前，运行 `python -B official_cli.py --online` 对照[官方指南与本机接口](docs/official-cli.md)。只查官网和本机帮助、桥接状态，不打开项目。无需安装客户端时，用 `--online --docs-only` 单查文档更新。
 
-## 跨助手接力
+### 跨助手接力
 
 在 Devin 做完选型，换 Claude Code 复核，再用 Codex 继续。三个助手指向同一项目工作目录，用 [项目记忆](docs/memory.md) 读取目标、决策依据、未解决问题和下一步。已跟踪的文件变化会提示复查；旧会话不能覆盖新进度。数据保存在本地，不需要云服务。
 
@@ -97,6 +131,9 @@ python -B buddy.py run "核对六层板的叠层、阻抗和回流" --project re
 
 **先省哪一笔？** 试算 5 块，就要装 1,280 颗灯。按同日公开阶梯价，原 0402 红灯约 38.91 美元，换成基础库 0603 红灯约 7.55 美元，**只这一项相差 31.36 美元**。两款灯的脚号极性相反，必须重新接线。新板用两颗 TM1640、16 路限流和四路反相电平转换。全板 5 份净装料约 30.11 美元，不含损耗、板费、上料、贴装和测试等费用，亮度还待实测。
 
+<details>
+<summary>展开原理图、逐脚核对结果与 USB-C 混装风险</summary>
+
 **从供电读到主控**　[查看原理图局部](docs/assets/cases/badge-control.png)
 
 <a href="docs/assets/cases/badge-control.png"><img src="docs/assets/cases/badge-control.png" width="100%" alt="USB-C 入口、保护、3.3 V 稳压、显示软启动和 CH32V203C8T6 电路" /></a>
@@ -110,6 +147,8 @@ python -B buddy.py run "核对六层板的叠层、阻抗和回流" --project re
 **为什么不直接点下单？** J1 在坐标表中标为非贴片，却有 12 个表贴焊端和 4 个外壳槽，工厂必须确认两者都焊。第三轮本机 PCB DFM 仍报孔环危险，且客户端回到 1.6 mm、有铅工艺，不能代替本版的 0.8 mm 无铅审核。
 
 <a href="docs/assets/cases/badge-usb.png"><img src="docs/assets/cases/badge-usb.png" width="100%" alt="J1 钢网与孔槽局部：12 个表贴焊端、4 个金属化外壳槽、2 个无铜定位孔" /></a>
+
+</details>
 
 **当前状态：HOLD，已备齐送审资料。** 工厂 PCB 审核、贴片匹配、下单、回板和点亮均未执行。回板后按[首件记录](docs/first-article.md)补实付、照片、点亮和测试结果。此案例不限定其他项目的器件、板层或预算。
 
@@ -177,6 +216,9 @@ python -B buddy.py dc examples/distribution.json
 
 对照[官方灵感库](https://oshwhub.com/article/article_lmecuseu)的 13 项 AI Agent 方向和 10 项工具方向。`python -B buddy.py tasks` 可查全部任务，`tasks A04` 可查单项。**12 项部分支持**，仍需人工或其他工具；**11 项处于规划阶段**，能列出需要的证据，尚不支持自动求解。表中的“已验证”只指列出的具体步骤。
 
+<details>
+<summary>展开 23 项能力、已验证范围与缺口</summary>
+
 ### 13 项 AI Agent 方向
 
 | 编号 | 能力 | 当前可以做到哪里 |
@@ -209,6 +251,8 @@ python -B buddy.py dc examples/distribution.json
 | T08 | 高密度板 DFT 与针床治具生成 | 规划 · 探针覆盖、测试点和治具 |
 | T09 | 工程语义图、硬件 DSL 与事务级 MCP/SDK | 部分 · 提案、紧凑上下文与收据可复验；不支持事务式回滚 |
 | T10 | 异构工业 EDA 双向转换与供应链映射 | 规划 · 不承诺跨 EDA 无损转换或自动匹配现货 |
+
+</details>
 
 ## 交付与边界
 

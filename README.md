@@ -15,7 +15,7 @@
   <a href="#实机案例">双层徽章案例</a> ·
   <a href="#能力地图">能力地图</a> ·
   <a href="#开源共建理念">开源共建</a> ·
-  <a href="docs/contribution-tasks.md">200 项任务大厅</a> ·
+  <a href="docs/contribution-tasks.md">任务进度与贡献榜</a> ·
   <a href="docs/roadmap.md">开发路线图</a> ·
   <a href="docs/README.md">文档</a>
 </p>

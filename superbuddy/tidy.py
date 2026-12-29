@@ -1,6 +1,10 @@
 """Bounded, single-layer ECO proposals. No editor calls, layer changes or rule tuning."""
 from copy import deepcopy
+import hashlib
 import math
+import os
+from pathlib import Path
+import subprocess
 
 from . import VERSION
 from .common import canonical, digest, inventory, number, parse, publish, read, require, schema
@@ -128,11 +132,51 @@ def validate(spec):
     return aligned
 
 
+def rust_gap(rows,gap):
+    """Return the first (later, earlier) collision, or None. No PATH lookup."""
+    binary = Path(os.environ["SUPERBUDDY_RUST"])
+    require(binary.is_absolute() and binary.is_file() and not binary.is_symlink(),
+            "expected absolute path to reviewed Rust engine")
+    require(hashlib.sha256(binary.read_bytes()).hexdigest()==os.getenv("SUPERBUDDY_RUST_SHA256"),
+            "Rust engine digest mismatch")
+    workers = int(os.getenv("SUPERBUDDY_THREADS","4"))
+    require(1<=workers<=64,"expected 1..64 workers")
+    payload = "".join(f"{x} {y} {r}\n" for x,y,r in rows)
+    token = hashlib.sha256(f"{gap}\n{payload}".encode()).hexdigest()
+    data = f"SBPAD1 {token} {workers} {gap} {len(rows)}\n"+payload
+    try:
+        reply = subprocess.run([str(binary)],input=data.encode(),capture_output=True,timeout=15,check=True)
+    except (OSError,subprocess.SubprocessError) as exc:
+        raise ValueError("Rust clearance check failed") from exc
+    fields = reply.stdout.decode("ascii").split()
+    require(fields[:2]==["SBPAD1",token],"wrong clearance response")
+    if fields[2:]==["CLEAR"]:
+        return None
+    require(len(fields)==5 and fields[2]=="HIT","incomplete clearance response")
+    i,j = map(int,fields[3:])
+    require(0<=j<i<len(rows),"bad clearance indices")
+    x,y,r = rows[i]
+    a,b,s = rows[j]
+    require((x-a)**2+(y-b)**2<=(gap+r+s)**2,"unconfirmed pad collision")
+    return i,j
+
+
 def geometry(spec):
     width,height = xy(spec["window_mm"])
     gap = size(spec["clearance_mm"])
     boxes = {("keepout",i):tuple(map(units,box)) for i,box in enumerate(spec["keepouts"])}
     pads = {}
+    native = "SUPERBUDDY_RUST" in os.environ
+    if native:
+        rows = []
+        for part in spec["parts"].values():
+            x,y = xy(part["at"])
+            rows.extend((x+units(dx),y+units(dy),size(d)//2) for dx,dy,d in part["pads"].values())
+        try:
+            hit = rust_gap(rows,gap)
+        except ValueError as exc:
+            # A worker failure must abort optimize, not reject just one candidate.
+            raise OSError(str(exc)) from exc
     for ref,part in spec["parts"].items():
         x,y = xy(part["at"])
         w,h = [size(d)//2 for d in part["size"]]
@@ -144,8 +188,13 @@ def geometry(spec):
         for key,(dx,dy,diameter) in part["pads"].items():
             pin = ref+"."+key
             center,radius = (x+units(dx),y+units(dy)),size(diameter)//2
-            for other,(p,r) in pads.items():
-                require(dot(center,p,p)>(gap+radius+r)**2,"pad gap: "+pin+" / "+other)
+            # Raise at the original position so edge/courtyard errors keep priority.
+            if native:
+                if hit is not None and hit[0]==len(pads):
+                    raise ValueError("pad gap: "+pin+" / "+list(pads)[hit[1]])
+            else:
+                for other,(p,r) in pads.items():
+                    require(dot(center,p,p)>(gap+radius+r)**2,"pad gap: "+pin+" / "+other)
             pads[pin] = center,radius
     return width,height,gap,boxes,pads
 

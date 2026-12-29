@@ -1,0 +1,9 @@
+[package]
+name = "sb-pad"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "sb-pad"
+path = "pad.rs"

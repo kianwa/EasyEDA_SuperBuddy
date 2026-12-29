@@ -231,6 +231,8 @@ python -B buddy.py dc examples/distribution.json
 
 ## 工作框架
 
+**Python + Rust：** Python 负责任务、工程规则和验收，JavaScript 适配 EDA。`tidy` 已支持[可选的 Rust 多线程焊盘间距检查](docs/roadmap.md#启用间距试点)，普通用户仍可直接运行 Python，无需编译。[后续迁移路线](docs/roadmap.md#python-与-rust-核心规划)
+
 <img src="docs/assets/framework.svg" width="100%" alt="用户目标和工程证据进入 AI 提案与项目工作单。经授权的 EDA 操作和本地独立验证分开，最终交付带复核边界的结果。" />
 
 **换项目，检查重点跟着变。** 改版先核对不能移动的接口；首板异常先找日志和波形；只查生产包，就先要同版文件。带上前版收据时，保留旧的复核重点，不照搬参数或权限。

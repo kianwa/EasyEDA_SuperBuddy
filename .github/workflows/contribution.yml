@@ -20,6 +20,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Test optional Rust engine against Python
+        run: |
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/pad-target"
+          cargo test --offline --locked --manifest-path rust/Cargo.toml
+          cargo build --release --offline --locked --manifest-path rust/Cargo.toml
+          export SUPERBUDDY_RUST="$CARGO_TARGET_DIR/release/sb-pad"
+          export SUPERBUDDY_RUST_SHA256="$(sha256sum "$SUPERBUDDY_RUST" | cut -d' ' -f1)"
+          python -B -m unittest discover -s tests -p 'test_pad.py'
       - name: Run upstream verification on candidate tree
         env:
           BASE: ${{ github.event.pull_request.base.sha }}

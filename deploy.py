@@ -19,6 +19,7 @@ from superbuddy.runtime import RESOURCES, cache, doctor, node, portable, resourc
 NAME = "easyeda-superbuddy"
 EXTENSION = "EasyEDA_SuperBuddy.eext"
 FILES = (
+    "rust/Cargo.toml", "rust/Cargo.lock", "rust/pad.rs", "tests/test_pad.py",
     "docs/tasks.md", "taskboard.py", "tests/test_taskboard.py",
     "docs/contribution-tasks.md", "docs/contribution-flow.md",
     "CONTRIBUTING.md", "docs/roadmap.md",

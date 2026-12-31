@@ -5,6 +5,9 @@ import math
 from .common import canonical, digest, number, parse, require, schema
 
 
+TURN_EPS_DEG = 1e-7
+
+
 def point(pair):
     require(isinstance(pair,list) and len(pair)==2,"expected [x,y]")
     return tuple(number(x,-1e6,1e6) for x in pair)
@@ -51,6 +54,13 @@ def octilinear(a,b):
     return min(x,y,abs(x-y))<=1e-7
 
 
+def turn_degrees(a,p,b):
+    """Unsigned change of direction along a -> p -> b, independent of LINE order and length."""
+    incoming = math.atan2(p[1]-a[1],p[0]-a[0])
+    outgoing = math.atan2(b[1]-p[1],b[0]-p[0])
+    return abs(math.degrees(math.remainder(outgoing-incoming,math.tau)))
+
+
 def records(raw,counts):
     board = False
     boards = 0
@@ -89,7 +99,7 @@ def inspect(path,groups,short_mm):
     components,labels,layers = {},{},set()
     widths,lines,by_layer = defaultdict(list),defaultdict(list),defaultdict(list)
     short,skew,vias = Counter(),Counter(),Counter()
-    spots = {"short":[],"non_octilinear":[],"right_or_tighter":[]}
+    spots = {"short":[],"non_octilinear":[],"right_or_tighter":[],"foldback":[]}
 
     def locate(reason,net,layer,x,y):
         if len(spots[reason])<64:
@@ -134,16 +144,25 @@ def inspect(path,groups,short_mm):
     parts = {labels[k][0]:v for k,v in components.items()}
     require(len(parts)==len(components),"duplicate designator")
     # Only two LINE ends on the same net and layer. A pad or an interior tap may still exist.
-    bends,right_or_tighter = Counter(),Counter()
+    turns = dict(straight=0,turn_45=0,foldback=0,other=0)
+    right_or_tighter,foldbacks = Counter(),Counter()
     for (net,layer,p),ends in joints.items():
         if len(ends)!=2 or (net,p) in holes:
             continue
-        (x,y),(u,w) = [(q[0]-p[0],q[1]-p[1]) for q in ends]
-        if abs(x*w-u*y)>1e-7 or x*u+y*w>0:
-            bends[net] += 1
-            if x*u+y*w>=-1e-7:
-                right_or_tighter[net] += 1
-                locate("right_or_tighter",net,layer,*p)
+        angle = turn_degrees(ends[0],p,ends[1])
+        if angle<=TURN_EPS_DEG:
+            turns["straight"] += 1
+        elif abs(angle-45)<=TURN_EPS_DEG:
+            turns["turn_45"] += 1
+        elif 180-angle<=TURN_EPS_DEG:
+            turns["foldback"] += 1
+            foldbacks[net] += 1
+            locate("foldback",net,layer,*p)
+        else:
+            turns["other"] += 1
+        if angle>=90-TURN_EPS_DEG:
+            right_or_tighter[net] += 1
+            locate("right_or_tighter",net,layer,*p)
     def total(rows):
         return round(math.fsum(rows),6)
     def top(counter):
@@ -159,8 +178,9 @@ def inspect(path,groups,short_mm):
                 by_layer_mm={str(k):total(v) for k,v in sorted(by_layer.items())},
                 by_width_mil_length_mm={str(k):total(v) for k,v in sorted(widths.items())},
                 short_mm=short_mm,short_segments=sum(short.values()),non_octilinear=sum(skew.values()),
-                vias=sum(vias.values()),two_line_bends=sum(bends.values()),
+                vias=sum(vias.values()),two_line_turns=turns,two_line_bends=sum(turns.values())-turns["straight"],
                 right_or_tighter=sum(right_or_tighter.values()),review_nets=dict(
-                    short=top(short),non_octilinear=top(skew),right_or_tighter=top(right_or_tighter),vias=top(vias)),
+                    short=top(short),non_octilinear=top(skew),right_or_tighter=top(right_or_tighter),
+                    foldback=top(foldbacks),vias=top(vias)),
                 first_64_per_kind=spots,coverage=info,native_drc="NOT_RUN",
                 silk_clearance="NOT_RUN",write_authority="none")

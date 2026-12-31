@@ -123,6 +123,7 @@ class SavedBoardTests(unittest.TestCase):
             self.records.extend([("COMPONENT",dict(layerId=1,x=x,y=0,angle=0)),
                                  ("ATTR",dict(key="Designator",parentId=str(len(self.records)),
                                               valueVisible=True,value=ref,angle=0))])
+        self.header = self.records.copy()
         self.records.extend([("LINE",dict(netName="S",layerId=1,startX=0,startY=0,endX=100,endY=0,width=6)),
                              ("LINE",dict(netName="S",layerId=1,startX=100,startY=0,endX=100,endY=2,width=6)),
                              ("LINE",None),("VIA",dict(netName="GND",centerX=100,centerY=0))])
@@ -151,3 +152,69 @@ class SavedBoardTests(unittest.TestCase):
         self.records[3][1]["use"] = False
         with self.assertRaisesRegex(ValueError,"active routing layers"):
             self.inspect()
+
+    def test_two_line_turns_by_change_of_travel_direction(self):
+        # Vectors from the joint to the two free ends, in mil.
+        cases = [
+            ((-6,0),(9,0),"straight",0),
+            ((3,3),(-8,-8),"straight",0),
+            ((-10,0),(5,5),"turn_45",0),
+            ((6,0),(-4,-4),"turn_45",0),
+            ((-10,0),(-4,0),"foldback",1),
+            ((3,3),(8,8),"foldback",1),
+            ((-10,0),(0,2),"other",1),      # 90 degrees
+            ((-10,0),(-2,2),"other",1),     # 135 degrees
+            ((-10,0),(-2,.001),"other",1),  # almost, but not quite, a foldback
+            ((-10,0),(3,2),"other",0),
+        ]
+        for a,b,kind,tight in cases:
+            with self.subTest(a=a,b=b):
+                self.records = self.header + [
+                    ("LINE",dict(netName="S",layerId=1,startX=100,startY=-50,
+                                 endX=100+x,endY=-50+y,width=6)) for x,y in (a,b)]
+                r = self.inspect()
+                self.assertEqual(r["two_line_turns"],{k:int(k==kind) for k in
+                                 ("straight","turn_45","foldback","other")})
+                self.assertEqual(r["two_line_bends"],int(kind!="straight"))
+                self.assertEqual(r["right_or_tighter"],tight)
+                foldback = kind=="foldback"
+                self.assertEqual(r["review_nets"]["foldback"],{"S":1} if foldback else {})
+                spot = dict(net="S",layer=1,x_mm=2.54,y_mm=-1.27)
+                self.assertEqual(r["first_64_per_kind"]["foldback"],[spot] if foldback else [])
+                self.assertEqual((r["status"],r["native_drc"],r["write_authority"]),("HOLD","NOT_RUN","none"))
+
+    def test_turn_classification_is_independent_of_segment_lengths(self):
+        for scale in (.0001,1,100000):
+            with self.subTest(scale=scale):
+                self.records = self.header + [
+                    ("LINE",dict(netName="S",layerId=1,startX=-scale,startY=0,endX=0,endY=0,width=6)),
+                    ("LINE",dict(netName="S",layerId=1,startX=0,startY=0,endX=scale,endY=scale,width=6))]
+                r = self.inspect()
+                self.assertEqual((r["two_line_bends"],r["right_or_tighter"]),(1,0))
+                self.assertEqual(r["two_line_turns"]["turn_45"],1)
+
+    def test_foldback_requires_exactly_two_ends_without_matching_via(self):
+        lines = [("LINE",dict(netName="S",layerId=1,startX=x,startY=0,endX=0,endY=0,width=6))
+                 for x in (10,20,30)]
+        cases = {
+            "branch":lines,
+            "via":lines[:2]+[("VIA",dict(netName="S",centerX=0,centerY=0))],
+            "different net":[lines[0],("LINE",dict(lines[1][1],netName="T"))],
+            "different layer":[("LAYER",dict(layerId=2,use=True,layerType="BOTTOM")),
+                               lines[0],("LINE",dict(lines[1][1],layerId=2))],
+        }
+        for name,records in cases.items():
+            with self.subTest(case=name):
+                self.records = self.header + records
+                r = self.inspect()
+                self.assertEqual(sum(r["two_line_turns"].values()),0)
+                self.assertFalse(r["first_64_per_kind"]["foldback"])
+
+    def test_foldback_locations_are_bounded_without_truncating_counts(self):
+        self.records = self.header + [
+            ("LINE",dict(netName="S",layerId=1,startX=x,startY=y,endX=0,endY=y,width=6))
+            for y in range(65) for x in (10,20)]
+        r = self.inspect()
+        self.assertEqual(r["two_line_turns"]["foldback"],65)
+        self.assertEqual(r["review_nets"]["foldback"],{"S":65})
+        self.assertEqual(len(r["first_64_per_kind"]["foldback"]),64)

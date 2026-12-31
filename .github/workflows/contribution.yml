@@ -19,7 +19,19 @@ jobs:
           python-version: "3.11"
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26.13.1"
+      - name: Prepare pinned builder and loopback transport from the trusted base
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          trusted="$(mktemp -d)"
+          git archive "$BASE" superbuddy | tar -x -C "$trusted"
+          cd "$trusted"
+          python -B -E -s - <<'PY'
+          from superbuddy.runtime import resource
+          resource("builder", fetch=True)
+          resource("link", fetch=True)
+          PY
       - name: Test optional Rust engine against Python
         run: |
           export CARGO_TARGET_DIR="$RUNNER_TEMP/pad-target"
